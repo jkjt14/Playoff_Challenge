@@ -138,7 +138,7 @@ function doPost(e) {
       String(p.lsName || '').trim().slice(0, 80)]);
     teams.forEach((t, i) => sh_('teams').appendRow([regId, i + 1, t.name, t.email, false, '', '', false, false, '']));
 
-    sendRegEmail_(name, email, regId, teams, payEmail);
+    sendRegEmail_(name, email, regId, teams, String(p.lsName || '').trim());
     mcUpsert_(email, name, [CFG.season + ' Registered']);
     CacheService.getScriptCache().remove('stats');
     return json_({ ok: true, regId });
@@ -150,7 +150,7 @@ function doPost(e) {
   }
 }
 
-function sendRegEmail_(name, email, regId, teams, payEmail) {
+function sendRegEmail_(name, email, regId, teams, lsName) {
   const total = teams.length * CFG.fee;
   const list = teams.map((t, i) => (i + 1) + '. ' + t.name).join('\n');
   sendMail_({
@@ -161,7 +161,7 @@ function sendRegEmail_(name, email, regId, teams, payEmail) {
       'Hi ' + name.split(' ')[0] + ',\n\n' +
       'Your ' + teams.length + (teams.length === 1 ? ' entry is' : ' entries are') + ' saved (Registration ID ' + regId + '):\n' + list + '\n\n' +
       'Last step: pay ' + money_(total) + ' on LeagueSafe:\n' + CFG.leagueSafeUrl + '\n\n' +
-      'LeagueSafe tells us who paid by name, so we\'ll match your payment to the name on your LeagueSafe account: ' + (String(p.lsName || '').trim() || name) +
+      'LeagueSafe tells us who paid by name, so we\'ll match your payment to the name on your LeagueSafe account: ' + (lsName || name) +
         '. If your LeagueSafe name is different, just reply and tell us. Paying for more than one team? One payment for the total, or one per team, both work.\n\n' +
       'LeagueSafe holds the prize pool until winners are paid — the commissioner never holds your money, and we will never ask for card or bank details by email.\n\n' +
       'No MyFantasyLeague account needed: you’ll set every lineup on ' + CFG.siteUrl + '/myteams.html once the playoff league opens after Week 16. Sign in there with this email.\n\n' +
@@ -227,7 +227,8 @@ function processLeagueSafe() {
  * Receipts, commissioner notes and reminders are ignored.
  */
 function parseLeagueSafe_(m) {
-  const subject = (m.getSubject() || '').replace(/^\s*(fwd?|fw):\s*/i, '');
+  if (!/@leaguesafe\.com/i.test(m.getFrom() || '')) return null;     // only LeagueSafe's own notice, never a forwarded copy
+  const subject = m.getSubject() || '';
   const sm = subject.match(/^(.+?)\s+made a \$\s?([\d,]+(?:\.\d{2})?)\s+payment to\b/i);
   if (!sm) return null;
   const amount = Number(sm[2].replace(/,/g, ''));
