@@ -121,3 +121,10 @@ Edit `site/data/champions.json`, newest season first:
 ## Yearly reminders
 - Brevo API keys expire after 90 days without use. Before next season, create a new key in Brevo (Transactional email: All) and replace `BREVO_KEY` in Script properties.
 - Around Jan 10, consider upgrading Brevo to Starter (~$9) for January only to remove the 300/day limit; cancel after the Super Bowl.
+
+## Help desk auto-replies
+Emails to play@theplayoffchallenge.com get one automatic first reply (checked every 10 minutes with payments):
+the sender's own team/payment/lineup status plus matching FAQ answers. Refunds, disputes, score complaints and
+anything unclear get "Joel will reply personally" and are starred. Max one auto-reply per sender per day; the
+original stays unread. Everything is logged in the HelpLog tab and summarized in the daily email.
+Edit answers in `HELP_TOPICS` in Code.gs. Turn off with Script property `HELP_AUTOREPLY` = `off`.
