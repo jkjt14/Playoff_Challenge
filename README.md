@@ -13,11 +13,12 @@ scripts/fetch_mfl.py  pulls MFL data into site/data (run by GitHub Actions)
 1. Create a new **private** repo on github.com (e.g. `theplayoffchallenge`).
 2. Upload everything in this folder (drag-and-drop on the repo page works), keeping the folders.
 
-## 2. Host it on Cloudflare Pages (free)
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** → pick the repo.
-2. Build command: *(leave empty)*. Build output directory: `site`.
-3. After the first deploy, **Custom domains → Add** `theplayoffchallenge.com` (and `www`).
-   Your domain is already on Cloudflare, so it just repoints. Then cancel Carrd.
+## 2. Host it on Cloudflare (free)
+The repo deploys as a Cloudflare **Worker** (`wrangler.jsonc`): it serves the `site/` folder and runs the
+two live-data endpoints in `worker/` (`/api/pool`, `/api/live`). Every push to `main` redeploys automatically.
+1. Workers & Pages → the `playoff-challenge` project is already connected to this repo.
+2. Settings → Variables and secrets: add `MFL_HOST`, `MFL_LEAGUE_ID`, `MFL_YEAR` (plain text). They are kept on each deploy.
+3. Settings → Domains & Routes → Add custom domain `theplayoffchallenge.com` (and `www`). Then cancel Carrd.
 
 ## 3. Registration + payment backend (Google Sheet)
 Do this while signed in to **the Gmail account that receives LeagueSafe commissioner emails**
@@ -59,12 +60,12 @@ Players sign in on **My Teams** with an emailed one-time link (no passwords), se
 each lineup in the builder. On Save, the Apps Script sends it to MFL with MFL's own lineup import
 (`TYPE=lineup`, `FRANCHISE_ID=`) using the commissioner login, logs it in the **Lineups** tab, and emails a
 receipt. MFL still enforces the lock and the one-start rule. Live scoring and the player list come through
-two small Cloudflare functions in `site/functions/`.
+two small Cloudflare functions in `worker/functions/`.
 
 Setup once the playoff league exists (~Dec 28):
 1. Apps Script → Script properties: `MFL_HOST` (e.g. www43.myfantasyleague.com), `MFL_LEAGUE_ID`,
    `MFL_YEAR` = 2026, `MFL_USER` and `MFL_PASS` (commissioner login).
-2. Cloudflare Pages → Settings → Environment variables: `MFL_HOST`, `MFL_LEAGUE_ID`, `MFL_YEAR`. Redeploy.
+2. Cloudflare → playoff-challenge → Settings → Variables and secrets: `MFL_HOST`, `MFL_LEAGUE_ID`, `MFL_YEAR`. Redeploy.
 3. Put each paid team's MFL franchise number in the Teams tab's `MFL_FID` column (the team-creation
    step will do this automatically once built).
 4. Test with your own team: set a lineup on the site, then check it on MFL's Submit Lineup page.
