@@ -159,3 +159,19 @@ body[data-page="lineup.html"] section{padding:12px 14px}
 .sticky-save .btn{padding:11px 20px}
 #payouts label{display:block;font-weight:600}
 #payouts select{width:auto;display:inline-block;margin:0 6px;padding:6px 10px}
+
+/* Breaking-news banner (home page) */
+.breaking{background:linear-gradient(135deg,#7a0d12 0%,#b3121b 60%,#d1262e 100%);color:#fff;border-radius:18px;padding:20px 20px 16px;
+  box-shadow:0 10px 28px rgba(122,13,18,.35);border:2px solid #ffd54a;text-align:left}
+.breaking h2{color:#fff;font-size:1.65rem;line-height:1.15;margin:10px 0 6px;font-weight:900}
+.breaking-tag{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#b3121b;font-weight:900;letter-spacing:1.5px;font-size:.75rem;border-radius:999px;padding:5px 12px}
+.breaking-tag .dot{width:9px;height:9px;border-radius:50%;background:#e11;animation:blink 1.2s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.breaking-sub{margin:0 0 10px;font-size:1.05rem;color:#ffe9e9}
+.breaking-list{list-style:none;padding:0;margin:0 0 14px}
+.breaking-list li{padding:6px 0 6px 30px;position:relative;font-weight:600}
+.breaking-list li:before{content:"✓";position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:#ffd54a;color:#7a0d12;font-weight:900;text-align:center;line-height:22px;font-size:.85rem}
+.breaking-btns{margin:0;display:flex;gap:10px;flex-wrap:wrap}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+@media (prefers-reduced-motion:reduce){.breaking-tag .dot{animation:none}}
