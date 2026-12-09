@@ -405,7 +405,7 @@
         $("#sendBtn").disabled = true;
         await api("login", { email });
         if (DEMO) { const v = await api("verify", {}); store.set("session", v.session); store.set("email", v.email); location.reload(); return; }
-        $("#find").innerHTML = `<div class="alert ok">Check your inbox: if <b>${esc(email)}</b> is registered, a <b>6-digit code</b> is on its way (check spam too). Type it here, or tap the link in the email.</div>
+        $("#find").innerHTML = `<div class="alert ok">Check your inbox: if <b>${esc(email)}</b> is registered, a <b>6-digit code</b> is on its way from play@theplayoffchallenge.com. Not in your inbox? Check the <b>Promotions</b> tab or spam. Type the code here, or tap the link in the email.</div>
           <form id="codeForm"><label for="code">Sign-in code</label>
           <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" required style="font-size:1.5rem;letter-spacing:.3em;max-width:12rem">
           <p><button class="btn btn-gold" type="submit">Sign in</button> <span id="codeMsg"></span></p></form>`;
