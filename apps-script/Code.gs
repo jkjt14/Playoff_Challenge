@@ -18,7 +18,7 @@
 const P = PropertiesService.getScriptProperties();
 const CFG = {
   season: Number(P.getProperty('SEASON') || 2026),
-  fee: Number(P.getProperty('ENTRY_FEE') || 26),
+  fee: Number(P.getProperty('ENTRY_FEE') || 25),
   maxPerPerson: Number(P.getProperty('MAX_PER_PERSON') || 3),
   admin: P.getProperty('ADMIN_EMAIL') || Session.getEffectiveUser().getEmail(),
   leagueSafeUrl: P.getProperty('LEAGUESAFE_URL') || 'https://www.leaguesafe.com/',

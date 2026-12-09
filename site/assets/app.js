@@ -237,7 +237,7 @@
         entries: teamList.length, teams: teamList, referrer: $("#referrer").value.trim(),
         state: $("#state").value, src, ts: new Date().toISOString(), hp: $("#website").value,
       };
-      const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Saving…";
+      const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Saving your entries… (a few seconds)";
       try {
         if (!C.registerEndpoint) throw new Error("preview");
         // text/plain avoids a CORS preflight with Google Apps Script

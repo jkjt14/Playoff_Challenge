@@ -4,7 +4,7 @@
 // ============================================================
 window.TPC = {
   season: 2026,                 // NFL season (playoffs run Jan–Feb 2027)
-  entryFee: 26,                 // $ per entry
+  entryFee: 25,                 // $ per entry
   maxEntriesPerPerson: 3,
   contactEmail: "play@theplayoffchallenge.com",
   showCountsAt: 50,             // hide live entry count / pool until this many paid entries
