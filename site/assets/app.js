@@ -633,7 +633,9 @@
       try { const r = await fetch(C.registerEndpoint + "?action=config"); j = { t: Date.now(), d: await r.json() }; sessionStorage.setItem("tpc_cfg", JSON.stringify(j)); } catch (e) { return; }
     }
     const d = j.d || {};
-    (d.weeks || []).forEach((w) => { const x = C.weeks.find((y) => y.mflWeek === w.mflWeek); if (x && w.lock) x.lock = w.lock; });
+    // the backend's weeks win (this is also how test mode swaps in a regular-season week)
+    if (Array.isArray(d.weeks) && d.weeks.length)
+      C.weeks = d.weeks.map((w) => ({ ...(C.weeks.find((y) => y.mflWeek === w.mflWeek) || { short: w.round }), ...w }));
     (d.drawings || []).forEach((w) => { const x = (C.drawings || []).find((y) => y.id === w.id); if (x) { if (w.deadline) x.deadline = w.deadline; if (w.drawAt) x.drawAt = w.drawAt; } });
     if (d.referralCap) C.referralCap = d.referralCap;
   }

@@ -215,6 +215,7 @@ function processLeagueSafe() {
       th.addLabel(label);
     });
     matchPayments_();
+    try { createMflTeams_(); } catch (e) { console.error('createMflTeams_', e); }
     flushReceipts_();
     try { answerHelp_(); } catch (e) { console.error('answerHelp_', e); }
   } finally {
@@ -379,6 +380,7 @@ function setup() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Playoff Challenge')
     .addItem('Check LeagueSafe emails now', 'processLeagueSafe')
+    .addItem('Create MFL teams for paid entries now', 'createMflTeams_')
     .addItem('Send daily summary now', 'dailySummary')
     .addItem('Draw New Year’s winner now (normally automatic)', 'drawEB')
     .addItem('Draw Kickoff winner now (normally automatic)', 'drawLC')
@@ -509,12 +511,18 @@ function drawWinner_(id) {
  */
 
 // Playoff rounds = MFL weeks. Keep the lock times in sync with `weeks` in site/assets/config.js.
-const WEEKS = [
+const PLAYOFF_WEEKS = [
   { round: 'Wild Card', mflWeek: 19, lock: '2027-01-16T16:30:00-05:00' },
   { round: 'Divisional', mflWeek: 20, lock: '2027-01-23T16:30:00-05:00' },
   { round: 'Conference', mflWeek: 21, lock: '2027-01-31T15:00:00-05:00' },
   { round: 'Super Bowl', mflWeek: 22, lock: '2027-02-14T18:30:00-05:00' },
 ];
+// TEST MODE: Script property TEST_WEEKS (JSON list like the one above) replaces the playoff weeks,
+// e.g. [{"round":"Test Week 15","mflWeek":15,"lock":"2026-12-13T13:00:00-05:00"}]. Delete it before launch.
+const WEEKS = (() => {
+  try { const t = P.getProperty('TEST_WEEKS'); if (t) { const w = JSON.parse(t); if (Array.isArray(w) && w.length) return w; } } catch (e) {}
+  return PLAYOFF_WEEKS;
+})();
 // The lock is enforced HERE, not left to MFL: MFL lets the commissioner connection change lineups
 // at any time, so every rule players must follow is checked by this script before anything is sent.
 // Lock = the earlier of the configured time and MFL's first kickoff of that week.
@@ -993,3 +1001,90 @@ function helpSummary_() {
   return '\n\nHelp emails (24h): ' + recent.length + ' answered automatically, ' + forJoel.length + ' need you' +
     (forJoel.length ? ':\n' + forJoel.map((h) => '  - ' + h.From + ': ' + h.Subject).join('\n') : '');
 }
+
+
+/* ================================================================== */
+/* Automatic MFL team creation: paid team -> named MFL franchise         */
+/* ================================================================== */
+/*
+ * Runs every 10 minutes (with the payment check) once MFL_LEAGUE_ID and the commissioner login are set.
+ * Each paid team without an MFL franchise gets the next unused franchise in the league, renamed to the
+ * team name (MFL import TYPE=franchises, OVERLAY=1, commissioner cookie). The player then gets one email
+ * saying their teams are live. Set the league's number of franchises above the expected field size;
+ * if it runs out, Joel gets an email to add more.
+ */
+function createMflTeams_() {
+  if (!MFL.league || !P.getProperty('MFL_USER') || !P.getProperty('MFL_PASS')) return;
+  const teams = rows_('teams');
+  const todo = teams.filter((t) => t.Paid === true && !t.MFL_FID);
+  if (!todo.length) return;
+  const lock = LockService.getScriptLock(); const mine = lock.tryLock(1);   // fine if the caller already holds it
+  try {
+    const lg = mflLeagueCommish_();
+    const all = list_(lg.franchises && lg.franchises.franchise).map((f) => String(f.id));
+    const used = new Set(teams.filter((t) => t.MFL_FID).map((t) => ('000' + t.MFL_FID).slice(-4)));
+    const free = all.filter((id) => !used.has(id)).sort();
+    if (free.length < todo.length) {
+      if (!CacheService.getScriptCache().get('mflFull')) {
+        CacheService.getScriptCache().put('mflFull', '1', 21600);
+        sendMail_(CFG.admin, 'Playoff Challenge: add more MFL franchises',
+          'The MFL league has ' + all.length + ' franchises and ' + (used.size + todo.length) + ' paid teams need one.\n' +
+          'In MFL: Setup → General League Setup → Number of Franchises. Raise it, and the rest are created on the next run.');
+      }
+    }
+    const batch = todo.slice(0, free.length).map((t, i) => ({ t, fid: free[i], name: String(t.TeamName).slice(0, 40) }));
+    if (!batch.length) return;
+    const xml = '<franchises>' + batch.map((b) => '<franchise id="' + b.fid + '" name="' + xmlEsc_(b.name) + '"/>').join('') + '</franchises>';
+    const res = mflImport_({ TYPE: 'franchises', DATA: xml, OVERLAY: '1' });
+    if (!res.ok) {
+      sendMail_(CFG.admin, 'Playoff Challenge: MFL team creation failed', 'MFL said: ' + res.error + '\nIt will retry in 10 minutes.');
+      return;
+    }
+    const byReg = {};
+    batch.forEach((b) => {
+      set_('teams', b.t._row, 'MFL_FID', b.fid);
+      set_('teams', b.t._row, 'InviteSent', new Date());
+      (byReg[b.t.RegID] = byReg[b.t.RegID] || []).push(b.t.TeamName);
+    });
+    CacheService.getScriptCache().remove('mflLeague');
+    const regs = {}; rows_('reg').forEach((r) => (regs[r.RegID] = r));
+    Object.keys(byReg).forEach((id) => {
+      const r = regs[id]; if (!r) return;
+      const wk = openWeek_();
+      sendMail_({ to: r.Email, name: 'The Playoff Challenge',
+        subject: (byReg[id].length === 1 ? 'Your team is live: ' + byReg[id][0] : 'Your ' + byReg[id].length + ' teams are live'),
+        body: 'Hi ' + String(r.Name).split(' ')[0] + ',\n\nGood news: ' + (byReg[id].length === 1 ? 'your team is' : 'your teams are') +
+          ' now set up on MyFantasyLeague, the official scoring host:\n' + byReg[id].map((n) => '  • ' + n).join('\n') +
+          '\n\nYou don\'t need an MFL account. Set every lineup here, signing in with this email:\n' + CFG.siteUrl + '/myteams.html\n\n' +
+          (wk ? wk.round + ' lineups lock ' + Utilities.formatDate(new Date(wk.lock), 'America/New_York', "EEE MMM d 'at' h:mm a 'ET'") + '.\n\n' : '') +
+          '— The Playoff Challenge' });
+    });
+  } finally { if (mine) lock.releaseLock(); }
+}
+
+function mflLeagueCommish_() {
+  const c = CacheService.getScriptCache().get('mflLeague');
+  if (c) return JSON.parse(c);
+  const get = (cookie) => UrlFetchApp.fetch('https://' + MFL.host + '/' + MFL.year + '/export?TYPE=league&L=' + MFL.league + '&JSON=1',
+    { muteHttpExceptions: true, headers: { 'User-Agent': MFL.ua, Cookie: 'MFL_USER_ID=' + cookie } });
+  let r = get(mflCookie_(false));
+  if (r.getResponseCode() !== 200) r = get(mflCookie_(true));
+  const lg = JSON.parse(r.getContentText()).league || {};
+  CacheService.getScriptCache().put('mflLeague', JSON.stringify({ franchises: lg.franchises }), 300);
+  return lg;
+}
+
+/** Commissioner import (POST) with one retry on a stale login */
+function mflImport_(payload) {
+  const send = (cookie) => UrlFetchApp.fetch('https://' + MFL.host + '/' + MFL.year + '/import', {
+    method: 'post', muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': MFL.ua, Cookie: 'MFL_USER_ID=' + cookie },
+    payload: Object.assign({ L: MFL.league, XML: '1' }, payload),
+  });
+  let r = send(mflCookie_(false)), t = r.getContentText();
+  if (!/<status>\s*OK/i.test(t)) { r = send(mflCookie_(true)); t = r.getContentText(); }
+  if (r.getResponseCode() === 200 && /<status>\s*OK\s*<\/status>|"status"\s*:\s*"OK"/i.test(t)) return { ok: true };
+  const err = (t.match(/<error[^>]*>([\s\S]*?)<\/error>/i) || [])[1] || t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return { ok: false, error: err || ('HTTP ' + r.getResponseCode()) };
+}
+function xmlEsc_(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
