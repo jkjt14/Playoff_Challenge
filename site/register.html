@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register — The Playoff Challenge</title>
+<meta name="claude:search" content="Website for The Playoff Challenge, a one-and-done NFL playoff fantasy contest. Visitors register entries, follow standings, see each team\'s used players and find their teams. Stormy stadium header with gold buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js" defer></script>
+</head>
+<body data-page="register.html" data-hero="small">
+<main>
+
+<section id="step1">
+  <h2>Step 1 · Register your entries</h2>
+  <div class="alert ok" id="welcome" hidden>Welcome back, <b id="welcomeName"></b>! We filled in what we could — just add team names.</div>
+  <p class="muted">Takes about a minute. <span data-fee>$26</span> per entry, up to 5 teams. You’ll pay on LeagueSafe in step 2.</p>
+  <form id="reg" novalidate>
+    <label for="name">Your name</label>
+    <input id="name" required autocomplete="name">
+
+    <label for="email">Your email</label>
+    <input id="email" type="email" required autocomplete="email">
+    <div class="hint">This one email covers all of your teams. You’ll use it to sign in and set lineups here — no MyFantasyLeague account needed.</div>
+
+    <label for="count">How many entries?</label>
+    <select id="count"></select>
+
+    <div id="teams"></div>
+
+    <label for="payEmail">Email you’ll use on LeagueSafe <span class="muted small">(if different)</span></label>
+    <input id="payEmail" type="email" autocomplete="off" placeholder="Leave blank if it’s the same">
+    <div class="hint">This is how we match your payment to your teams.</div>
+
+    <label for="state">State you live in</label>
+    <select id="state" required>
+      <option value="">Choose…</option>
+      <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option><option>Outside US</option>
+    </select>
+
+    <label for="referrer">Who referred you? <span class="muted small">(optional — their email)</span></label>
+    <input id="referrer" maxlength="80" placeholder="friend@example.com" autocomplete="off">
+    <div class="hint" id="refNote" hidden>Filled in from your friend’s invite link.</div>
+
+    <!-- spam trap: real people never see or fill this -->
+    <input id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+    <label class="check"><input type="checkbox" id="agree"> <span>I’m 18 or older, I live where skill-based fantasy contests are allowed, and I’ve read the <a href="rules.html">Rules</a> and <a href="constitution.html">Constitution</a>.</span></label>
+
+    <div id="msg"></div>
+    <p class="center" style="margin-top:18px">Total: <b id="total">$26</b></p>
+    <p class="center"><button class="btn btn-gold" id="submitBtn" type="submit">Save my entries</button></p>
+  </form>
+</section>
+
+<section id="step2" class="trust" hidden>
+  <h2>Step 2 · Pay on LeagueSafe</h2>
+  <div class="alert ok">Your entries are saved. Registration ID: <b id="regId"></b></div>
+  <p>Pay <b id="payAmt"></b> for <b id="payEntries"></b> on LeagueSafe. If you can, use this email there: <b id="payEmailShow"></b></p>
+  <p class="center"><a class="btn btn-gold" id="payBtn" href="#" target="_blank" rel="noopener">PAY ON LEAGUESAFE ↗</a></p>
+  <ul class="small">
+    <li>The button opens <b>leaguesafe.com</b>. Check the address bar — this site never asks for card or bank details.</li>
+    <li>LeagueSafe holds the prize pool until winners are paid. The commissioner can’t touch it.</li>
+    <li>You’ll get a confirmation email once your payment is matched, usually within the hour.</li>
+    <li>Your teams go live after Week 16. Then sign in on <b>My Teams</b> with your email to set every lineup in one place.</li>
+  </ul>
+  <div class="share">
+    <h3>Bring a new player, get a bonus ticket</h3>
+    <p class="small">Every <b>new</b> player who signs up with your link and pays earns you an extra ticket in the free entry drawings (up to 5). Your link: <b id="myLink"></b></p>
+    <p><a class="btn btn-teal" id="shareSms" href="#">Text a friend</a>
+       <button class="btn btn-outline" id="shareNative" type="button" hidden>Share…</button>
+       <button class="btn btn-outline" id="shareCopy" type="button">Copy message</button></p>
+    <textarea id="shareText" rows="4" hidden style="width:100%"></textarea>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

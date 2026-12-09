@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rules &amp; Scoring — The Playoff Challenge</title>
+<meta name="claude:search" content="Website for The Playoff Challenge, a one-and-done NFL playoff fantasy contest. Visitors register entries, follow standings, see each team\'s used players and find their teams. Stormy stadium header with gold buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js" defer></script>
+</head>
+<body data-page="rules.html" data-hero="small">
+<main>
+<section>
+  <h2>League Rules &amp; Scoring</h2>
+  <p>This is a <b>one-and-done</b> postseason fantasy league. The strategy isn’t just who scores the most this week — it’s managing your player pool across the whole NFL playoffs.</p>
+  <p><b>The Golden Rule:</b> once you start a player, he’s gone from your pool for the rest of the playoffs, win or lose.</p>
+  <h3>Weekly lineup (9 players)</h3>
+  <table class="tbl" style="max-width:420px">
+    <thead><tr><th>Position</th><th class="num">Qty</th></tr></thead>
+    <tbody>
+      <tr><td>QB</td><td class="num">1</td></tr><tr><td>RB</td><td class="num">2</td></tr>
+      <tr><td>WR</td><td class="num">3</td></tr><tr><td>TE</td><td class="num">1</td></tr>
+      <tr><td>Flex (RB / WR / TE)</td><td class="num">1</td></tr><tr><td>Defense / ST</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+  <p><b>No kickers.</b></p>
+  <p><b>Lock time:</b> every lineup locks at kickoff of the <b>first game of that playoff round</b> — including players whose games are later that weekend. Lineups stay hidden until then.</p>
+  <table class="tbl" style="max-width:520px">
+    <thead><tr><th>Round</th><th>Lineups lock</th></tr></thead>
+    <tbody id="locks"></tbody>
+  </table>
+  <p class="small muted">Times update once the NFL posts the playoff schedule.</p>
+  <p><b>Partial lineups</b> are allowed if you run out of eligible players. A missing lineup scores zero.</p>
+  <p><b>Standings</b> are the total of your four weekly scores. Weekly High Score prizes are paid each round.</p>
+  <h2>Payouts</h2>
+  <p>All cash entry fees go to the prize pool. Four Weekly High Score prizes come off the top, and the rest pays about the top 10% of final standings. Ties split the prizes for the tied places evenly. Pick a field size to see the exact table:</p>
+  <div id="payouts"></div>
+</section>
+
+<div class="grid2">
+<section>
+  <h2>Offense</h2>
+  <table class="tbl"><tbody>
+    <tr><th colspan="2">Passing</th></tr>
+    <tr><td>Passing TD</td><td class="num">6</td></tr><tr><td>Passing yards</td><td class="num">1 pt / 40 yds</td></tr>
+    <tr><td>Interception</td><td class="num">-2</td></tr><tr><td>400+ passing yards</td><td class="num">+2 bonus</td></tr>
+    <tr><th colspan="2">Rushing</th></tr>
+    <tr><td>Rushing TD</td><td class="num">6</td></tr><tr><td>Rushing yards</td><td class="num">1 pt / 10 yds</td></tr>
+    <tr><td>200+ rushing yards</td><td class="num">+2 bonus</td></tr>
+    <tr><th colspan="2">Receiving</th></tr>
+    <tr><td>Reception (PPR)</td><td class="num">1</td></tr><tr><td>Receiving TD</td><td class="num">6</td></tr>
+    <tr><td>Receiving yards</td><td class="num">1 pt / 20 yds</td></tr><tr><td>200+ receiving yards</td><td class="num">+2 bonus</td></tr>
+    <tr><th colspan="2">General</th></tr>
+    <tr><td>2-point conversion</td><td class="num">2</td></tr><tr><td>Fumble lost</td><td class="num">-2</td></tr>
+  </tbody></table>
+</section>
+<section>
+  <h2>Defense / ST</h2>
+  <table class="tbl"><tbody>
+    <tr><th colspan="2">Plays</th></tr>
+    <tr><td>Defense / ST touchdown</td><td class="num">6</td></tr><tr><td>Turnover (INT / fumble)</td><td class="num">2</td></tr>
+    <tr><td>Sack</td><td class="num">1</td></tr><tr><td>Safety</td><td class="num">2</td></tr>
+    <tr><td>Blocked kick (FG / punt / XP)</td><td class="num">2</td></tr>
+    <tr><th colspan="2">Points allowed</th></tr>
+    <tr><td>0</td><td class="num">7</td></tr><tr><td>1–6</td><td class="num">5</td></tr><tr><td>7–13</td><td class="num">3</td></tr>
+    <tr><td>14–21</td><td class="num">1</td></tr><tr><td>22–27</td><td class="num">0</td></tr><tr><td>28–34</td><td class="num">-1</td></tr>
+    <tr><td>35–45</td><td class="num">-3</td></tr><tr><td>46+</td><td class="num">-5</td></tr>
+  </tbody></table>
+</section>
+</div>
+<section class="center"><a class="btn btn-gold" href="register.html">REGISTER NOW</a></section>
+</main>
+</body>
+</html>

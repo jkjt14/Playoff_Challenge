@@ -1,0 +1,39 @@
+name: Update standings from MFL
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # Game windows (UTC): Sat/Sun/Mon afternoons-nights, every 30 min, Jan–Feb
+    - cron: "*/30 17-23 * 1,2 6,0"
+    - cron: "*/30 0-5 * 1,2 0,1,2"
+    - cron: "*/30 20-23 * 1,2 1"
+    # Otherwise hourly (picks up new teams for the My Teams lookup)
+    - cron: "7 * * 12,1,2 *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mfl-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Fetch MFL data
+        env:
+          MFL_LEAGUE_ID: ${{ secrets.MFL_LEAGUE_ID }}
+          MFL_YEAR: ${{ vars.MFL_YEAR || '2026' }}
+          MFL_USER: ${{ secrets.MFL_USER }}
+          MFL_PASS: ${{ secrets.MFL_PASS }}
+        run: python scripts/fetch_mfl.py
+      - name: Commit if changed
+        run: |
+          git config user.name "tpc-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || (git commit -m "Update MFL data" && git push)

@@ -1,0 +1,204 @@
+{
+ "demo": true,
+ "updated": "2027-01-25T12:00:00-05:00",
+ "weeks": [
+  "WC",
+  "DIV",
+  "CONF",
+  "SB"
+ ],
+ "teams": [
+  {
+   "fid": "0001",
+   "name": "Frozen Tundra",
+   "weekly": [
+    95.9,
+    67.1,
+    null,
+    null
+   ],
+   "total": 163.0
+  },
+  {
+   "fid": "0002",
+   "name": "Snow Globe Squad",
+   "weekly": [
+    104.0,
+    121.1,
+    null,
+    null
+   ],
+   "total": 225.1
+  },
+  {
+   "fid": "0003",
+   "name": "Blizzard Ballers",
+   "weekly": [
+    114.8,
+    109.6,
+    null,
+    null
+   ],
+   "total": 224.4
+  },
+  {
+   "fid": "0004",
+   "name": "Lambeau Leap",
+   "weekly": [
+    89.9,
+    69.4,
+    null,
+    null
+   ],
+   "total": 159.3
+  },
+  {
+   "fid": "0005",
+   "name": "Ice Bowl Legends",
+   "weekly": [
+    144.7,
+    88.7,
+    null,
+    null
+   ],
+   "total": 233.4
+  },
+  {
+   "fid": "0006",
+   "name": "Cold Front",
+   "weekly": [
+    74.9,
+    111.1,
+    null,
+    null
+   ],
+   "total": 186.0
+  },
+  {
+   "fid": "0007",
+   "name": "Whiteout",
+   "weekly": [
+    101.8,
+    128.3,
+    null,
+    null
+   ],
+   "total": 230.1
+  },
+  {
+   "fid": "0008",
+   "name": "Polar Vortex",
+   "weekly": [
+    82.1,
+    107.7,
+    null,
+    null
+   ],
+   "total": 189.8
+  },
+  {
+   "fid": "0009",
+   "name": "Sleet Street",
+   "weekly": [
+    146.0,
+    107.4,
+    null,
+    null
+   ],
+   "total": 253.4
+  },
+  {
+   "fid": "0010",
+   "name": "Permafrost FC",
+   "weekly": [
+    97.2,
+    59.2,
+    null,
+    null
+   ],
+   "total": 156.4
+  },
+  {
+   "fid": "0011",
+   "name": "Nor'easter",
+   "weekly": [
+    137.9,
+    134.4,
+    null,
+    null
+   ],
+   "total": 272.3
+  },
+  {
+   "fid": "0012",
+   "name": "Hail Mary Hail",
+   "weekly": [
+    143.1,
+    115.7,
+    null,
+    null
+   ],
+   "total": 258.8
+  },
+  {
+   "fid": "0013",
+   "name": "Frostbite Five",
+   "weekly": [
+    129.2,
+    73.1,
+    null,
+    null
+   ],
+   "total": 202.3
+  },
+  {
+   "fid": "0014",
+   "name": "Black Ice",
+   "weekly": [
+    78.2,
+    92.6,
+    null,
+    null
+   ],
+   "total": 170.8
+  },
+  {
+   "fid": "0015",
+   "name": "Drift Kings",
+   "weekly": [
+    107.1,
+    114.5,
+    null,
+    null
+   ],
+   "total": 221.6
+  },
+  {
+   "fid": "0016",
+   "name": "Squall Patrol",
+   "weekly": [
+    133.9,
+    113.1,
+    null,
+    null
+   ],
+   "total": 247.0
+  }
+ ],
+ "weeklyWinners": [
+  {
+   "week": "Wild Card",
+   "teams": [
+    "Sleet Street"
+   ],
+   "score": 146.0
+  },
+  {
+   "week": "Divisional",
+   "teams": [
+    "Nor'easter"
+   ],
+   "score": 134.4
+  }
+ ]
+}

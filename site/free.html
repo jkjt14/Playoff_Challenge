@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Drawing Entry — The Playoff Challenge</title>
+<meta name="claude:search" content="Free entry form for The Playoff Challenge drawings for a free contest entry. Visitors enter their name and email to get one no-purchase ticket.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js" defer></script>
+</head>
+<body data-page="free.html" data-hero="small">
+<main>
+<section id="freeBox">
+  <h2>Free drawing entry</h2>
+  <p>No purchase is needed to enter our free entry drawings. Fill this in for <b>one free ticket</b> in the drawing that’s open now. A ticket for the New Year’s drawing also counts in the Kickoff drawing.</p>
+  <p class="muted small" id="freeWhich"></p>
+  <form id="freeForm" novalidate>
+    <label for="fName">Your name</label>
+    <input id="fName" required autocomplete="name">
+    <label for="fEmail">Your email</label>
+    <input id="fEmail" type="email" required autocomplete="email">
+    <input id="fWebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <label class="check"><input type="checkbox" id="fAgree"> <span>I’m 18 or older and live where skill-based fantasy contests are allowed.</span></label>
+    <p class="small muted">We’ll email you if you win, and add you to Playoff Challenge emails (a few a season; unsubscribe anytime). One free ticket per person per drawing. Paid entries get one ticket per entry. Full rules: <a href="constitution.html#drawing">Constitution §9</a>.</p>
+    <div id="fMsg"></div>
+    <p><button class="btn btn-gold" id="fBtn" type="submit">Enter for free</button></p>
+  </form>
+</section>
+</main>
+</body>
+</html>

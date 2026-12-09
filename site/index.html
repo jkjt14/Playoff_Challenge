@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Playoff Challenge — NFL Postseason One-and-Done Fantasy</title>
+<meta name="claude:search" content="Website for The Playoff Challenge, a one-and-done NFL playoff fantasy contest. Visitors register entries, follow standings, see each team\'s used players and find their teams. Stormy stadium header with gold buttons.">
+<meta name="description" content="Fan-run NFL playoff fantasy contest. New lineup every playoff week — use each player once. $26 entry, prize pool held by LeagueSafe.">
+<meta property="og:title" content="The Playoff Challenge">
+<meta property="og:description" content="Survive the Storm. Claim the Title. One-and-done NFL playoff fantasy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js" defer></script>
+</head>
+<body data-page="index.html">
+<main>
+
+<section class="promo" id="promo">
+  <div class="promo-tag" id="pr-tag">NEW YEAR’S FREE ENTRY DRAWING</div>
+  <h2 class="promo-h" id="pr-h">Pay by Dec 31. Win a FREE entry.</h2>
+  <p class="promo-p" id="pr-p">Every entry you pay for by <b>December 31 at 11:59 PM ET</b> is a ticket, and so is every new player you bring in who pays. The winner gets an entry fee back or a free extra team.<br><b>Every New Year’s ticket is also entered in the Kickoff Free Entry Drawing on Jan 16, so it counts twice.</b></p>
+  <div class="promo-row">
+    <div class="promo-box"><div class="promo-n countdown" id="pr-cd">—</div><div class="promo-l">left to enter</div></div>
+    <div class="promo-box"><div class="promo-n" id="pr-n">—</div><div class="promo-l" id="pr-l">tickets in</div></div>
+  </div>
+  <a class="btn btn-gold" id="pr-btn" href="register.html">GET MY TICKETS</a>
+  <p class="promo-win" id="pr-win" hidden></p>
+  <p class="promo-fine" id="pr-fine">Winner drawn automatically and posted right here. Tickets count paid entries only. No purchase necessary: <a href="free.html">free way to enter</a>.</p>
+</section>
+
+<section class="center">
+  <a class="btn btn-gold" href="register.html">REGISTER NOW</a>
+  <p style="font-size:1.1rem;margin:16px 0 4px"><b>The postseason fantasy contest for football fans.</b></p>
+  <p class="muted" style="margin:0">Pick a roster each week. Once a player is used, he’s gone. Outlast the field for bragging rights and cold, hard cash.</p>
+  <div class="stats">
+    <div class="stat"><div class="n" id="st-entries">—</div><div class="l">Paid entries</div></div>
+    <div class="stat"><div class="n" id="st-pool">—</div><div class="l">Prize pool</div></div>
+    <div class="stat"><div class="n" id="st-weekly">—</div><div class="l">Weekly high score</div></div>
+    <div class="stat"><div class="n countdown" id="cd">—</div><div class="l" id="cdl">Countdown</div></div>
+  </div>
+</section>
+
+
+<section class="trust">
+  <h2>New this year: payments through LeagueSafe</h2>
+  <p>You pay your entry fee directly on <b>LeagueSafe’s own website</b> — not on this site. LeagueSafe is an escrow service that has held fantasy league dues since 2008. The prize pool stays with LeagueSafe until winners are paid. <b>The commissioner never holds your money.</b></p>
+  <ol class="steps">
+    <li><b>Register here</b> — your name, email and team names (about a minute).</li>
+    <li><b>Pay on LeagueSafe</b> — you’ll get the link right after you register. Use the same email if you can.</li>
+    <li><b>Sign in &amp; set lineups here</b> — after Week 16, sign in on My Teams with your email and set every lineup in one place. No MyFantasyLeague account.</li>
+    <li><b>Follow along live</b> — live scoring, standings and used players all on this site.</li>
+  </ol>
+  <p class="small muted">Paid through Stripe last year? Nothing carries over — this year’s entries are paid only through LeagueSafe.</p>
+</section>
+
+<div class="grid2">
+  <section>
+    <h2>How it works</h2>
+    <p><b>1. Submit a lineup each playoff week.</b><br>No draft. No waivers. Just set your best lineup before kickoff.</p>
+    <p><b>2. Use each player only once.</b><br>Stars used early won’t be there later. Plan for all four rounds.</p>
+    <p><b>3. Rack up points.</b><br>Your total across all four playoff weeks decides the final standings.</p>
+    <p><b>4. Win cash.</b><br>Final payouts and weekly prizes grow as more teams enter.</p>
+    <p class="muted"><i>This contest rewards strategy, planning and discipline.</i></p>
+  </section>
+  <section>
+    <h2>Entry fees</h2>
+    <ul>
+      <li><b id="fee">$26</b> per entry</li>
+      <li>Up to <b id="max">5</b> teams per person — each is a separate entry</li>
+      <li>Paid on LeagueSafe; prize pool held by LeagueSafe until payouts</li>
+      <li>All cash entry fees go to the prize pool. The commissioner receives two complimentary entries to cover site costs and administration.</li>
+    </ul>
+    <p><a class="btn btn-outline" href="#" data-leaguesafe>Go to LeagueSafe ↗</a></p>
+  </section>
+</div>
+
+<div class="grid2">
+  <section>
+    <h2>Prizes &amp; payouts</h2>
+    <ul>
+      <li><b>100% of cash entry fees are paid back out.</b> About the top 10% of teams win money, and every paid place wins at least about twice the entry fee.</li>
+      <li>A <b>Weekly High Score</b> prize is paid every playoff week. Ties split evenly.</li>
+      <li>Payouts follow the table below for the final number of paid entries, locked when registration closes.</li>
+    </ul>
+    <h3>Final payouts</h3>
+    <div id="payouts"></div>
+    <h3>Weekly High Score tiers</h3>
+    <table class="tbl"><thead><tr><th>Paid entries</th><th class="num">Weekly prize</th></tr></thead><tbody id="tiers"></tbody></table>
+    <p class="small muted">Tier locks at the start of Wild Card weekend.</p>
+  </section>
+  <section class="how">
+    <h2>New: one sign-in for all your teams</h2>
+    <p><b>No MyFantasyLeague account, no extra emails, no logging in and out.</b> Sign in here once and set the lineup for every team you own, on your phone, in under a minute.</p>
+    <ul>
+      <li>Pick players from a list that greys out anyone you’ve already used</li>
+      <li>Press Save and the lineup goes straight to MyFantasyLeague, the official scoring host, through the league’s commissioner connection</li>
+      <li>You get an email receipt with a timestamp, and every submission is logged</li>
+      <li>The lock at the first kickoff and the one-start rule are enforced automatically. Lineups stay hidden until kickoff</li>
+      <li>Live scoring for every team, right here</li>
+    </ul>
+  </section>
+</div>
+
+<section class="center">
+  <h2>Ready?</h2>
+  <p class="muted">Registration closes at kickoff of the first Wild Card game.</p>
+  <a class="btn btn-gold" href="register.html">REGISTER NOW</a>
+</section>
+
+</main>
+</body>
+</html>

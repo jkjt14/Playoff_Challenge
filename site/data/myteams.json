@@ -1,0 +1,19 @@
+{
+ "demo": true,
+ "entries": {
+  "7462108984f629db2ced1aeb2dc3e747e53a2e1c607059f72955ab864c724335": [
+   {
+    "fid": "0001",
+    "name": "Frozen Tundra",
+    "email": "demo@example.com",
+    "linked": true
+   },
+   {
+    "fid": "0002",
+    "name": "Snow Globe Squad",
+    "email": "demo+tpc2@example.com",
+    "linked": false
+   }
+  ]
+ }
+}

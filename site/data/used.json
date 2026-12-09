@@ -1,0 +1,1640 @@
+{
+ "demo": true,
+ "updated": "2027-01-25T12:00:00-05:00",
+ "teams": {
+  "0001": {
+   "name": "Frozen Tundra",
+   "used": [
+    {
+     "week": "WC",
+     "pid": "13006",
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pid": "13003",
+     "name": "Jalen Hurts",
+     "pos": "QB",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pid": "13005",
+     "name": "Lamar Jackson",
+     "pos": "QB",
+     "nfl": "BAL"
+    }
+   ]
+  },
+  "0002": {
+   "name": "Snow Globe Squad",
+   "used": [
+    {
+     "week": "WC",
+     "pid": "13006",
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pid": "13003",
+     "name": "Jalen Hurts",
+     "pos": "QB",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pid": "13005",
+     "name": "Lamar Jackson",
+     "pos": "QB",
+     "nfl": "BAL"
+    }
+   ]
+  },
+  "0003": {
+   "name": "Blizzard Ballers",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Nacua",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "D. Kincaid",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Chiefs",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Bills",
+     "nfl": "BUF"
+    }
+   ]
+  },
+  "0004": {
+   "name": "Lambeau Leap",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "L. Jackson",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Lions",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Hurts",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    }
+   ]
+  },
+  "0005": {
+   "name": "Ice Bowl Legends",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Lions",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "C.J. Stroud",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Kincaid",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Eagles",
+     "nfl": "PHI"
+    }
+   ]
+  },
+  "0006": {
+   "name": "Cold Front",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "C.J. Stroud",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Bills",
+     "nfl": "BUF"
+    }
+   ]
+  },
+  "0007": {
+   "name": "Whiteout",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Hurts",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Chiefs",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    }
+   ]
+  },
+  "0008": {
+   "name": "Polar Vortex",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Nacua",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "C.J. Stroud",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Texans",
+     "nfl": "HOU"
+    }
+   ]
+  },
+  "0009": {
+   "name": "Sleet Street",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Eagles",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Hurts",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Kincaid",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    }
+   ]
+  },
+  "0010": {
+   "name": "Permafrost FC",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "T. Kelce",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Chiefs",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "C.J. Stroud",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Kincaid",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Eagles",
+     "nfl": "PHI"
+    }
+   ]
+  },
+  "0011": {
+   "name": "Nor'easter",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Hurts",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "T. Kelce",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Bills",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Texans",
+     "nfl": "HOU"
+    }
+   ]
+  },
+  "0012": {
+   "name": "Hail Mary Hail",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Chiefs",
+     "nfl": "KC"
+    }
+   ]
+  },
+  "0013": {
+   "name": "Frostbite Five",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "C.J. Stroud",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A. St. Brown",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Ravens",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Bills",
+     "nfl": "BUF"
+    }
+   ]
+  },
+  "0014": {
+   "name": "Black Ice",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Washington",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Eagles",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "P. Nacua",
+     "nfl": "LAR"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "K. Shakir",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "D. Goedert",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Chiefs",
+     "nfl": "KC"
+    }
+   ]
+  },
+  "0015": {
+   "name": "Drift Kings",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "P. Nacua",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "D. Kincaid",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "B. Robinson",
+     "nfl": "ATL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Texans",
+     "nfl": "HOU"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "P. Mahomes",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "D. Montgomery",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Eagles",
+     "nfl": "PHI"
+    }
+   ]
+  },
+  "0016": {
+   "name": "Squall Patrol",
+   "used": [
+    {
+     "week": "WC",
+     "pos": "QB",
+     "name": "J. Allen",
+     "nfl": "BUF"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "J. Gibbs",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "K. Williams",
+     "nfl": "LAR"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "A.J. Brown",
+     "nfl": "PHI"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "N. Collins",
+     "nfl": "HOU"
+    },
+    {
+     "week": "WC",
+     "pos": "WR",
+     "name": "J. Chase",
+     "nfl": "CIN"
+    },
+    {
+     "week": "WC",
+     "pos": "TE",
+     "name": "S. LaPorta",
+     "nfl": "DET"
+    },
+    {
+     "week": "WC",
+     "pos": "RB",
+     "name": "D. Henry",
+     "nfl": "BAL"
+    },
+    {
+     "week": "WC",
+     "pos": "Def",
+     "name": "Bills",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "QB",
+     "name": "J. Goff",
+     "nfl": "DET"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "J. Cook",
+     "nfl": "BUF"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "I. Pacheco",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "Z. Flowers",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "D. Smith",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "WR",
+     "name": "X. Worthy",
+     "nfl": "KC"
+    },
+    {
+     "week": "DIV",
+     "pos": "TE",
+     "name": "M. Andrews",
+     "nfl": "BAL"
+    },
+    {
+     "week": "DIV",
+     "pos": "RB",
+     "name": "S. Barkley",
+     "nfl": "PHI"
+    },
+    {
+     "week": "DIV",
+     "pos": "Def",
+     "name": "Lions",
+     "nfl": "DET"
+    }
+   ]
+  }
+ }
+}
