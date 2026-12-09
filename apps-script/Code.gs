@@ -43,6 +43,7 @@ const openDrawing_ = () => DRAWINGS.find((d) => new Date() < new Date(d.deadline
 const SHEETS = {
   reg: ['RegID', 'Submitted', 'Name', 'Email', 'BaseEmail', 'PayEmail', 'Entries', 'State',
         'Status', 'PaidEntries', 'PaidAt', 'PaymentIDs', 'Source', 'Notes', 'Referrer', 'NewPlayer', 'LSName'],
+  help: ['Received', 'MsgID', 'From', 'Subject', 'Topics', 'Action'],
   teams: ['RegID', 'TeamNo', 'TeamName', 'TeamEmail', 'Paid', 'PaidAt', 'MFL_FID', 'InviteSent', 'Managed', 'Notes'],
   // Managed: legacy flag for teams set up by hand; leave FALSE.
   free: ['Submitted', 'Drawing', 'Name', 'Email', 'BaseEmail'],
@@ -56,7 +57,7 @@ const SHEETS = {
 /* ------------------------------------------------------------------ */
 function sh_(name) {
   const ss = SpreadsheetApp.getActive();
-  const title = { reg: 'Registrations', teams: 'Teams', pay: 'Payments', free: 'FreeTickets', lineups: 'Lineups', sessions: 'Sessions' }[name];
+  const title = { reg: 'Registrations', teams: 'Teams', pay: 'Payments', help: 'HelpLog', free: 'FreeTickets', lineups: 'Lineups', sessions: 'Sessions' }[name];
   let s = ss.getSheetByName(title);
   if (!s) {
     s = ss.insertSheet(title);
@@ -215,6 +216,7 @@ function processLeagueSafe() {
     });
     matchPayments_();
     flushReceipts_();
+    try { answerHelp_(); } catch (e) { console.error('answerHelp_', e); }
   } finally {
     lock.releaseLock();
   }
@@ -339,7 +341,7 @@ function dailySummary() {
     'Registered entries: ' + reg + '\nPaid entries: ' + paid + '\nPrize pool: ' + money_(paid * CFG.fee) +
     DRAWINGS.map((d) => '\n' + d.name + ' tickets: ' + ticketPool_(d).length + (P.getProperty('WIN_' + d.id) ? ' (drawn)' : '')).join('') +
     '\nPaid teams created on MFL: ' + created + ' / ' + paidTeams +
-    '\nPayments needing review: ' + review + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
+    '\nPayments needing review: ' + review + helpSummary_() + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
 }
 
 /* ------------------------------------------------------------------ */
@@ -784,7 +786,7 @@ function sendMail_(a, subject, body) {
           sender: { email: from, name: m.name || 'The Playoff Challenge' },
           to: [{ email: m.to }], cc: m.cc ? [{ email: m.cc }] : undefined,
           replyTo: { email: P.getProperty('REPLY_TO') || CFG.admin },
-          subject: m.subject, textContent: m.body,
+          subject: m.subject, textContent: m.body, headers: m.headers || undefined,
         }),
       });
       if (r.getResponseCode() < 300) return true;
@@ -867,4 +869,127 @@ function remindLineups() {
     n++;
   });
   sendMail_(CFG.admin, 'Playoff Challenge: ' + which + 'h lineup reminders sent to ' + n, n + ' people still had teams without a ' + wk.round + ' lineup.');
+}
+
+
+/* ================================================================== */
+/* Help desk: first-line auto-replies to emails sent to play@           */
+/* ================================================================== */
+/*
+ * play@theplayoffchallenge.com forwards to this Gmail. Every 10 minutes (with the payment check)
+ * new questions get ONE reply: the sender's own registration status (if their email is registered)
+ * plus the FAQ answers that match their words. Money disputes, refunds and anything unclear are
+ * left for Joel: they get a short "Joel will reply personally" note and the email is starred.
+ * The original always stays unread in the inbox, so nothing is hidden from Joel.
+ * Turn off by setting Script property HELP_AUTOREPLY = off.
+ */
+const HELP_TOPICS = [
+  { id: 'signin', words: /sign.?in|log.?in|login|code|password|link (?:expired|doesn|didn)|can.?t get in|access my/i,
+    text: 'Signing in: go to ' + '{SITE}/myteams.html, enter the email you registered with and tap "Email me a sign-in code". The 6-digit code comes from play@theplayoffchallenge.com within a minute. Check your Promotions tab or spam if you don\'t see it. Codes expire after 30 minutes, so request a new one if it\'s old. There is no password and no MyFantasyLeague account to set up.' },
+  { id: 'lineup', words: /lineup|line.?up|roster|start|bench|set my team|pick (?:my )?players|swap|change (?:my )?players/i,
+    text: 'Setting lineups: sign in on {SITE}/myteams.html, tap "Set lineup" next to a team, pick a player for each slot and press Save. You get an email receipt. You can change it as often as you like until the lock at the first kickoff of the round. Players you already used are greyed out, since each player can only be started once. After saving one team you can copy the lineup to your other teams.' },
+  { id: 'notlive', words: /week 16|not (?:live|showing|there)|can.?t see my team|no teams?|when can i|mfl|myfantasyleague|not (?:created|set up)/i,
+    text: 'When teams go live: MyFantasyLeague doesn\'t open playoff leagues until after Week 16. Once it does, every paid team is created automatically and you\'ll get an email saying it\'s live. Until then, "Goes live after Week 16" on My Teams is normal.' },
+  { id: 'payment', words: /\bpa(?:y|id|ying|yment)\b|leaguesafe|venmo|paypal|credit card|debit|charged?\b|\bfee\b|receipt|confirm/i,
+    text: 'Payments: you pay on LeagueSafe ({LS}) with a card, bank e-check, Venmo or PayPal. LeagueSafe adds a small processing fee. LeagueSafe tells us who paid by name, so we match your payment to the name on your LeagueSafe account. That usually takes 10 to 15 minutes, and then you get a "Payment received" email. If your LeagueSafe name is different from the name you registered with, reply with both names and Joel will match it.' },
+  { id: 'register', words: /register|sign.?up|join|enter|entry|entries|how (?:do|can) i play|another team|more teams|second team|add a team/i,
+    text: 'Entering: register at {SITE}/register.html (team names and your email), then pay on LeagueSafe. It\'s ${FEE} per entry and up to {MAX} teams per person, all under one email and one sign-in. Already registered and want another team? Register again with the same email.' },
+  { id: 'rules', words: /rule|scoring|points|ppr|one.?and.?done|use (?:a )?player|tie|tiebreak|flex|defen[cs]e/i,
+    text: 'Rules and scoring are at {SITE}/rules.html. In short: a new lineup each playoff round, each player can be started only once, PPR scoring, and your total over all four rounds decides the standings.' },
+  { id: 'prizes', words: /prize|payout|pay out|win|winnings|pool|weekly high/i,
+    text: 'Prizes: 100% of entry fees are paid out. There\'s a Weekly High Score prize every round, and about the top 10% of final standings get paid. The full table by number of entries is at {SITE}/rules.html. LeagueSafe holds the money until payouts.' },
+  { id: 'deadline', words: /deadline|lock|kickoff|close|when does|what time|too late/i,
+    text: 'Deadlines: registration and Wild Card lineups lock at the first Wild Card kickoff. Each round locks at that round\'s first kickoff, for every player. Exact times are on {SITE}/rules.html.' },
+  { id: 'drawing', words: /drawing|raffle|free entry|ticket|referr?al|refer/i,
+    text: 'Free entry drawings: every entry paid by Dec 31 is a ticket in the New Year\'s drawing, and every ticket also counts in the Kickoff drawing on Jan 16. You also get a bonus ticket for each new player who signs up with your personal link and pays (up to 5). Your link is in your registration email. Details: {SITE}/faq.html' },
+  { id: 'teamname', words: /team name|rename|change (?:my )?name|wrong name|typo/i,
+    text: 'Team names: reply with the new name and which team it replaces, and Joel will change it.' },
+];
+// Never auto-answer these: Joel replies personally
+const HELP_ESCALATE = /refund|chargeback|dispute|scam|fraud|unfair|cheat|lawyer|attorney|complain|furious|angry|ridiculous|never (?:got|received)|missing money|didn.?t get paid|payout (?:is )?late|wrong (?:amount|winner|score)|score (?:is )?wrong|stats? (?:are |is )?wrong|appeal|cancel/i;
+const HELP_SKIP_FROM = /leaguesafe\.com|brevo|sendinblue|mailchimp|mcsv\.net|noreply|no-reply|donotreply|mailer-daemon|postmaster|venmo|paypal|myfantasyleague|cloudflare|google\.com|theplayoffchallenge\.com/i;
+
+function answerHelp_() {
+  if ((P.getProperty('HELP_AUTOREPLY') || 'on') === 'off') return;
+  const log = rows_('help');
+  const seen = new Set(log.map((h) => String(h.MsgID)));
+  const dayAgo = Date.now() - 864e5;
+  const repliedNow = new Set();                   // senders answered earlier in this same run
+  const threads = GmailApp.search('to:play@theplayoffchallenge.com newer_than:2d -from:me', 0, 30);
+  threads.forEach((th) => th.getMessages().forEach((m) => {
+    const id = m.getId();
+    if (seen.has(id)) return;
+    seen.add(id);
+    const fromRaw = m.getFrom() || '', em = (fromRaw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [''])[0].toLowerCase();
+    const subj = m.getSubject() || '', body = helpBody_(m.getPlainBody() || '');
+    const logRow = (topics, action) => sh_('help').appendRow([m.getDate(), id, em, subj.slice(0, 120), topics, action]);
+    if (!em || em === CFG.admin.toLowerCase() || HELP_SKIP_FROM.test(em)) return logRow('', 'skipped (system sender)');
+    if (/auto.?reply|automatic reply|out of (?:the )?office|vacation|away from|undeliver|delivery status|mail delivery/i.test(subj) ||
+        /auto-(?:replied|generated)/i.test(m.getHeader('Auto-Submitted') || '') || /bulk|list|junk/i.test(m.getHeader('Precedence') || ''))
+      return logRow('', 'skipped (automatic email)');
+    const base = baseEmail_(em);
+    if (repliedNow.has(base) || log.some((h) => baseEmail_(String(h.From)) === base && /^replied/.test(h.Action) && new Date(h.Received).getTime() > dayAgo)) {
+      m.star();
+      return logRow('', 'left for Joel (already auto-replied today, starred)');
+    }
+    repliedNow.add(base);
+    const text = subj + '\n' + body;
+    const status = helpStatus_(em);
+    const ref = { headers: m.getHeader('Message-ID') ? { 'In-Reply-To': m.getHeader('Message-ID'), References: m.getHeader('Message-ID') } : null };
+    const first = (status.name || String(fromRaw).replace(/<.*>/, '').replace(/"/g, '').trim() || 'there').split(' ')[0];
+    const reSubj = /^re:/i.test(subj) ? subj : 'Re: ' + (subj || 'your question');
+    if (HELP_ESCALATE.test(text)) {
+      m.star();
+      sendMail_({ to: em, name: 'The Playoff Challenge', subject: reSubj, headers: ref.headers,
+        body: 'Hi ' + first + ',\n\nThanks for your email. This one needs a personal look, so Joel will reply to you directly, usually within a day.\n\n' +
+          (status.text ? 'For reference, here\'s what we have for you:\n' + status.text + '\n\n' : '') + '— The Playoff Challenge' });
+      sh_('help').appendRow([m.getDate(), id, em, subj.slice(0, 120), 'escalate', 'replied: Joel will follow up (starred)']);
+      return;
+    }
+    const hits = HELP_TOPICS.filter((t) => t.words.test(text)).slice(0, 3);
+    const fill = (x) => x.replace(/\{SITE\}/g, CFG.siteUrl).replace(/\{LS\}/g, CFG.leagueSafeUrl).replace(/\$\{FEE\}/g, money_(CFG.fee)).replace(/\{MAX\}/g, CFG.maxPerPerson);
+    const answers = hits.length ? hits.map((t) => fill(t.text)) :
+      [fill('Most answers are in the FAQ: {SITE}/faq.html. Rules and payouts: {SITE}/rules.html. Your teams and lineups: {SITE}/myteams.html.')];
+    if (!hits.length) m.star();
+    sendMail_({ to: em, name: 'The Playoff Challenge', subject: reSubj, headers: ref.headers,
+      body: 'Hi ' + first + ',\n\nThanks for your email. Here\'s a quick answer while Joel catches up on messages:\n\n' +
+        (status.text ? 'Your account:\n' + status.text + '\n\n' : '') +
+        answers.join('\n\n') +
+        '\n\nIf this didn\'t answer your question, just reply and Joel will get back to you personally.\n— The Playoff Challenge (automatic reply)' });
+    sh_('help').appendRow([m.getDate(), id, em, subj.slice(0, 120), hits.map((t) => t.id).join(',') || 'none',
+      hits.length ? 'replied: FAQ' : 'replied: general + starred for Joel']);
+  }));
+}
+
+/** Drop quoted earlier messages so old text doesn't trigger topics */
+function helpBody_(b) {
+  const cut = b.search(/\n\s*On .{5,120}wrote:|\n-{2,}\s*Original Message|\n\s*From: .*\n\s*Sent:|\n>/i);
+  return (cut > 0 ? b.slice(0, cut) : b).slice(0, 4000);
+}
+
+/** The sender's registrations, payment and lineup status, in plain words */
+function helpStatus_(email) {
+  const base = baseEmail_(email);
+  const regs = rows_('reg').filter((r) => r.Status !== 'Removed' && (r.BaseEmail === base || baseEmail_(r.PayEmail) === base));
+  if (!regs.length) return { name: '', text: '' };
+  const ids = new Set(regs.map((r) => r.RegID));
+  const wk = openWeek_();
+  const done = {};
+  if (wk) rows_('lineups').filter((l) => Number(l.Week) === wk.mflWeek && l.MFLResult === 'OK').forEach((l) => (done[String(l.FID)] = true));
+  const lines = rows_('teams').filter((t) => ids.has(t.RegID)).map((t) => {
+    const fid = t.MFL_FID ? ('000' + t.MFL_FID).slice(-4) : '';
+    const st = t.Paid !== true ? 'awaiting payment' : !fid ? 'paid, goes live after Week 16' :
+      wk ? (done[fid] ? 'paid, ' + wk.round + ' lineup saved' : 'paid, no ' + wk.round + ' lineup yet') : 'paid';
+    return '  • ' + t.TeamName + ': ' + st;
+  });
+  return { name: String(regs[0].Name || ''), text: lines.join('\n') };
+}
+
+function helpSummary_() {
+  const day = Date.now() - 864e5;
+  const recent = rows_('help').filter((h) => new Date(h.Received).getTime() > day && !/^skipped/.test(h.Action));
+  if (!recent.length) return '';
+  const forJoel = recent.filter((h) => /Joel|starred|left for/.test(h.Action));
+  return '\n\nHelp emails (24h): ' + recent.length + ' answered automatically, ' + forJoel.length + ' need you' +
+    (forJoel.length ? ':\n' + forJoel.map((h) => '  - ' + h.From + ': ' + h.Subject).join('\n') : '');
 }
