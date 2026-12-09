@@ -6,7 +6,7 @@ window.TPC = {
   season: 2026,                 // NFL season (playoffs run Jan–Feb 2027)
   entryFee: 26,                 // $ per entry
   maxEntriesPerPerson: 5,
-  contactEmail: "thepffl2002@gmail.com",
+  contactEmail: "play@theplayoffchallenge.com",
   showCountsAt: 50,             // hide live entry count / pool until this many paid entries
 
   // Paste your LeagueSafe league join link here once the league is created.
@@ -15,7 +15,7 @@ window.TPC = {
 
   // Google Apps Script web app URL (see apps-script/README in the repo).
   // Leave blank to run the site in preview mode (form won't submit).
-  registerEndpoint: "",
+  registerEndpoint: "https://script.google.com/macros/s/AKfycbyCyDRTzFgJt8MgQJf4WPs65pqy6Ych7LzBNCihOy2ycl7tRFBEHdpt70F7DYznbJlh/exec",
 
   // MyFantasyLeague league details (fill in after MFL opens playoff leagues after Week 16)
   mfl: {

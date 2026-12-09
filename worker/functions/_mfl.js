@@ -2,7 +2,7 @@
 // Set MFL_HOST (e.g. www43.myfantasyleague.com), MFL_LEAGUE_ID and MFL_YEAR in the Worker
 // Settings → Environment variables. Every call here is made WITHOUT a login, so MFL keeps
 // lineups hidden until lock — exactly what every player sees.
-const UA = "ThePlayoffChallenge/1.0 (thepffl2002@gmail.com)";
+const UA = "ThePlayoffChallenge/1.0 (play@theplayoffchallenge.com)";
 export const asList = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
 export async function mfl(env, type, params = {}, ttl = 60) {

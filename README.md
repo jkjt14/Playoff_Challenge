@@ -117,3 +117,7 @@ Lock times and drawing dates live in `Code.gs` (WEEKS, DRAWINGS). The site reads
 ## Champions
 Edit `site/data/champions.json`, newest season first:
 `{"seasons":[{"season":"2025","team":"Team name","owner":"First L.","points":"312.4","runnerUp":"Team name","entries":39,"prize":800}]}`
+
+## Yearly reminders
+- Brevo API keys expire after 90 days without use. Before next season, create a new key in Brevo (Transactional email: All) and replace `BREVO_KEY` in Script properties.
+- Around Jan 10, consider upgrading Brevo to Starter (~$9) for January only to remove the 300/day limit; cancel after the Super Bowl.
