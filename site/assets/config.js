@@ -11,7 +11,7 @@ window.TPC = {
 
   // Paste your LeagueSafe league join link here once the league is created.
   // Players always pay on leaguesafe.com — never on this site.
-  leagueSafeUrl: "https://www.leaguesafe.com/",
+  leagueSafeUrl: "https://www.leaguesafe.com/join/4490004",
 
   // Google Apps Script web app URL (see apps-script/README in the repo).
   // Leave blank to run the site in preview mode (form won't submit).
