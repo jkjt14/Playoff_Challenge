@@ -26,7 +26,7 @@ const CFG = {
   mcKey: P.getProperty('MAILCHIMP_KEY') || '',      // e.g. abc123-us7
   mcList: P.getProperty('MAILCHIMP_LIST') || '',    // audience ID
   // Gmail search for LeagueSafe payment notices. Adjust once we see a real one.
-  lsQuery: P.getProperty('LS_QUERY') || 'from:(leaguesafe.com) (paid OR payment) newer_than:60d -label:tpc-processed',
+  lsQuery: P.getProperty('LS_QUERY') || 'from:noreply@leaguesafe.com subject:"payment to" newer_than:90d -label:tpc-processed',
 };
 
 // Free-entry drawings. Tickets: 1 per entry paid on LeagueSafe by the deadline, plus 1 per NEW player
@@ -42,7 +42,7 @@ const openDrawing_ = () => DRAWINGS.find((d) => new Date() < new Date(d.deadline
 
 const SHEETS = {
   reg: ['RegID', 'Submitted', 'Name', 'Email', 'BaseEmail', 'PayEmail', 'Entries', 'State',
-        'Status', 'PaidEntries', 'PaidAt', 'PaymentIDs', 'Source', 'Notes', 'Referrer', 'NewPlayer'],
+        'Status', 'PaidEntries', 'PaidAt', 'PaymentIDs', 'Source', 'Notes', 'Referrer', 'NewPlayer', 'LSName'],
   teams: ['RegID', 'TeamNo', 'TeamName', 'TeamEmail', 'Paid', 'PaidAt', 'MFL_FID', 'InviteSent', 'Managed', 'Notes'],
   // Managed: legacy flag for teams set up by hand; leave FALSE.
   free: ['Submitted', 'Drawing', 'Name', 'Email', 'BaseEmail'],
@@ -63,6 +63,10 @@ function sh_(name) {
     s.appendRow(SHEETS[name]);
     s.setFrozenRows(1);
     s.getRange(1, 1, 1, SHEETS[name].length).setFontWeight('bold');
+  } else if (SHEETS[name] && s.getLastColumn() < SHEETS[name].length) {
+    // a newer version added columns: add the missing headers on the right
+    const have = s.getLastColumn();
+    s.getRange(1, have + 1, 1, SHEETS[name].length - have).setValues([SHEETS[name].slice(have)]).setFontWeight('bold');
   }
   return s;
 }
@@ -130,7 +134,8 @@ function doPost(e) {
     const referrer = String(p.referrer || '').trim().slice(0, 80);
     const newPlayer = !pastPlayers_().has(base) && !existing.length;   // never played before (past lists + this year)
     sh_('reg').appendRow([regId, now, name, email, base, payEmail, teams.length,
-      String(p.state || ''), 'Awaiting payment', 0, '', '', String(p.src || '').slice(0, 30), '', referrer, newPlayer]);
+      String(p.state || ''), 'Awaiting payment', 0, '', '', String(p.src || '').slice(0, 30), '', referrer, newPlayer,
+      String(p.lsName || '').trim().slice(0, 80)]);
     teams.forEach((t, i) => sh_('teams').appendRow([regId, i + 1, t.name, t.email, false, '', '', false, false, '']));
 
     sendRegEmail_(name, email, regId, teams, payEmail);
@@ -156,7 +161,8 @@ function sendRegEmail_(name, email, regId, teams, payEmail) {
       'Hi ' + name.split(' ')[0] + ',\n\n' +
       'Your ' + teams.length + (teams.length === 1 ? ' entry is' : ' entries are') + ' saved (Registration ID ' + regId + '):\n' + list + '\n\n' +
       'Last step: pay ' + money_(total) + ' on LeagueSafe:\n' + CFG.leagueSafeUrl + '\n\n' +
-      'If you can, use this email on LeagueSafe so we can match your payment automatically: ' + payEmail + '\n\n' +
+      'LeagueSafe tells us who paid by name, so we\'ll match your payment to the name on your LeagueSafe account: ' + (String(p.lsName || '').trim() || name) +
+        '. If your LeagueSafe name is different, just reply and tell us. Paying for more than one team? One payment for the total, or one per team, both work.\n\n' +
       'LeagueSafe holds the prize pool until winners are paid — the commissioner never holds your money, and we will never ask for card or bank details by email.\n\n' +
       'No MyFantasyLeague account needed: you’ll set every lineup on ' + CFG.siteUrl + '/myteams.html once the playoff league opens after Week 16. Sign in there with this email.\n\n' +
       'Questions? Just reply.\n— The Playoff Challenge\n' + CFG.siteUrl,
@@ -215,31 +221,47 @@ function processLeagueSafe() {
 }
 
 /**
- * Pulls payer name / email / amount out of a LeagueSafe notice.
- * The exact LeagueSafe wording is TBC — once the first real payment email arrives,
- * tighten these patterns (or send it to Claude to tune).
+ * LeagueSafe's commissioner notice (confirmed Dec 2026):
+ *   Subject: "Joel Washam made a $25.00 payment to The Playoff Challenge"
+ * It has the payer's LeagueSafe name and the amount, but NOT their email.
+ * Receipts, commissioner notes and reminders are ignored.
  */
 function parseLeagueSafe_(m) {
-  const subject = m.getSubject() || '';
+  const subject = (m.getSubject() || '').replace(/^\s*(fwd?|fw):\s*/i, '');
+  const sm = subject.match(/^(.+?)\s+made a \$\s?([\d,]+(?:\.\d{2})?)\s+payment to\b/i);
+  if (!sm) return null;
+  const amount = Number(sm[2].replace(/,/g, ''));
   const body = m.getPlainBody() || '';
-  const text = subject + '\n' + body;
-  if (!/paid|payment/i.test(text)) return null;
-  if (/asked you to pay|reminder|refund/i.test(subject)) return null;
-  const amountM = text.match(/\$\s?([\d,]+(?:\.\d{2})?)/);
-  const amount = amountM ? Number(amountM[1].replace(/,/g, '')) : 0;
-  const emails = (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])
-    .map((x) => x.toLowerCase())
-    .filter((x) => !/leaguesafe\.com$/.test(x) && x !== CFG.admin.toLowerCase());
-  // "John Smith has paid" / "Payment received from John Smith"
-  const nameM = text.match(/([A-Z][a-z]+(?:\s[A-Z][a-z'.-]+)+)\s+(?:has\s+)?(?:paid|made a payment)/) ||
-                text.match(/payment (?:received )?from\s+([A-Z][a-z]+(?:\s[A-Z][a-z'.-]+)+)/i);
   return {
-    name: nameM ? nameM[1].trim() : '',
-    email: emails[0] || '',
+    name: sm[1].trim(),
+    email: '',
     amount,
     entries: amount ? Math.floor(amount / CFG.fee + 0.001) : 0,
     snippet: body.replace(/\s+/g, ' ').slice(0, 300),
   };
+}
+
+/** Name matching: LeagueSafe gives only the payer's account name */
+function normName_(x) {
+  return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function findByName_(regs, payName, entries) {
+  const open = regs.filter((r) => Number(r.PaidEntries) < Number(r.Entries));
+  const n = normName_(payName), parts = n.split(' '), first = parts[0], last = parts[parts.length - 1];
+  const names = (r) => [normName_(r.Name), normName_(r.LSName)].filter(Boolean);
+  const tries = [
+    (r) => names(r).includes(n),                                                     // exact
+    (r) => names(r).some((x) => { const p = x.split(' '); return p[0] === first && p[p.length - 1] === last; }),  // ignore middle names
+    (r) => names(r).some((x) => { const p = x.split(' '); return p[p.length - 1] === last && p[0][0] === first[0]; }), // Mike/Michael
+  ];
+  for (const t of tries) {
+    let c = open.filter(t);
+    if (c.length > 1 && entries) c = c.filter((r) => Number(r.Entries) - Number(r.PaidEntries) === entries);  // break ties on amount
+    if (c.length === 1) return c[0];
+    if (c.length > 1) return null;                                                   // ambiguous: ask Joel
+  }
+  return null;
 }
 
 function matchPayments_() {
@@ -255,11 +277,7 @@ function matchPayments_() {
       const cands = regs.filter((r) => baseEmail_(r.PayEmail) === b || r.BaseEmail === b);
       reg = cands.find((r) => Number(r.PaidEntries) < Number(r.Entries)) || null;
     }
-    if (!reg && p.PayerName) {
-      const n = String(p.PayerName).toLowerCase();
-      const cands = regs.filter((r) => String(r.Name).toLowerCase() === n && Number(r.PaidEntries) < Number(r.Entries));
-      if (cands.length === 1) reg = cands[0];        // only auto-match on name if unambiguous
-    }
+    if (!reg && p.PayerName) reg = findByName_(regs, p.PayerName, Number(p.Entries));   // only if unambiguous
     if (!reg || !p.Entries) {
       set_('pay', p._row, 'Status', 'Review');
       unmatched.push(p);
@@ -269,7 +287,9 @@ function matchPayments_() {
   });
   if (unmatched.length) {
     sendMail_(CFG.admin, 'Playoff Challenge: ' + unmatched.length + ' LeagueSafe payment(s) need a match',
-      'Open the Payments tab, type the RegID into MatchedRegID for each row marked Review, and it will apply on the next run.\n\n' +
+      'LeagueSafe only gives the payer\'s name, and these didn\'t match exactly one registration.\n' +
+      'Open the Payments tab, type the RegID (from the Registrations tab) into MatchedRegID for each row marked Review, ' +
+      'and fix Entries if needed. It applies on the next run (within 10 minutes).\n\n' +
       unmatched.map((p) => '- ' + (p.PayerName || '?') + ' <' + (p.PayerEmail || '?') + '> ' + money_(p.Amount) + ' — ' + p.Subject).join('\n'));
   }
   CacheService.getScriptCache().remove('stats');

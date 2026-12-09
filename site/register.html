@@ -28,9 +28,9 @@
 
     <div id="teams"></div>
 
-    <label for="payEmail">Email you’ll use on LeagueSafe <span class="muted small">(if different)</span></label>
-    <input id="payEmail" type="email" autocomplete="off" placeholder="Leave blank if it’s the same">
-    <div class="hint">This is how we match your payment to your teams.</div>
+    <label for="lsName">Name on your LeagueSafe account <span class="muted small">(if different)</span></label>
+    <input id="lsName" type="text" autocomplete="off" maxlength="80" placeholder="Leave blank if it’s the same as above">
+    <div class="hint">LeagueSafe tells us who paid by name, so this is how we match your payment to your teams.</div>
 
     <label for="state">State you live in</label>
     <select id="state" required>
@@ -56,7 +56,7 @@
 <section id="step2" class="trust" hidden>
   <h2>Step 2 · Pay on LeagueSafe</h2>
   <div class="alert ok">Your entries are saved. Registration ID: <b id="regId"></b></div>
-  <p>Pay <b id="payAmt"></b> for <b id="payEntries"></b> on LeagueSafe. If you can, use this email there: <b id="payEmailShow"></b></p>
+  <p>Pay <b id="payAmt"></b> for <b id="payEntries"></b> on LeagueSafe. We’ll match it to your teams by the name on your LeagueSafe account: <b id="lsNameShow"></b>. Paying for more than one team? One payment for the total, or one payment per team, both work.</p>
   <p class="center"><a class="btn btn-gold" id="payBtn" href="#" target="_blank" rel="noopener">PAY ON LEAGUESAFE ↗</a></p>
   <ul class="small">
     <li>The button opens <b>leaguesafe.com</b>. Check the address bar — this site never asks for card or bank details.</li>

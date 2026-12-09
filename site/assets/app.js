@@ -233,7 +233,7 @@
       if (!$("#agree").checked) { msg.innerHTML = `<div class="alert err">Please confirm you're 18+ and agree to the rules.</div>`; return; }
       const payload = {
         name: $("#name").value.trim(), email: $("#email").value.trim().toLowerCase(),
-        payEmail: ($("#payEmail").value.trim() || $("#email").value.trim()).toLowerCase(),
+        payEmail: $("#email").value.trim().toLowerCase(), lsName: $("#lsName").value.trim(),
         entries: teamList.length, teams: teamList, referrer: $("#referrer").value.trim(),
         state: $("#state").value, src, ts: new Date().toISOString(), hp: $("#website").value,
       };
@@ -255,7 +255,7 @@
       const s2 = $("#step2"); s2.hidden = false;
       $("#payAmt").textContent = money(p.entries * C.entryFee);
       $("#payEntries").textContent = p.entries + (p.entries === 1 ? " entry" : " entries");
-      $("#payEmailShow").textContent = p.payEmail;
+      $("#lsNameShow").textContent = p.lsName || p.name;
       $("#regId").textContent = regId;
       $("#payBtn").href = C.leagueSafeUrl;
       setupShare();
