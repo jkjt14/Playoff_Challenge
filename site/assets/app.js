@@ -45,15 +45,58 @@
     for (const t of C.weeklyPrizeTiers) if (entries >= t.min) p = t.prize;
     return p;
   }
-  // Final payout table for a given number of paid entries
+  // Final payout table for a given number of paid entries.
+  // Built up one entry at a time, so NO prize ever goes down as more teams join:
+  //  - the target is the approved tier table (config.js payoutTiers), blended smoothly between tiers,
+  //    paying about the top 10% of the field;
+  //  - each new entry's money is added toward that target, never taken from anyone;
+  //  - a new paid place opens about every 10 entries, starting at the entry fee and filling to $50 first.
+  const netPool = (n) => Math.max(0, n * C.entryFee - weeklyPrize(n) * 4);
+  function payTarget(n) {
+    const ts = C.payoutTiers; let i = 0;
+    while (i + 1 < ts.length && n >= ts[i + 1].min) i++;
+    const A = ts[i].pct, B = ts[i + 1] ? ts[i + 1].pct : A;
+    const f = ts[i + 1] ? Math.max(0, (n - ts[i].min) / (ts[i + 1].min - ts[i].min)) : 0;
+    const L = Math.max(A.length, B.length);
+    let p = Array.from({ length: L }, (_, k) => (A[k] || 0) * (1 - f) + (B[k] || 0) * f);
+    p = p.slice(0, Math.min(L, Math.max(3, Math.round(n * 0.1))));
+    const s = p.reduce((a, b) => a + b, 0);
+    return p.map((x) => netPool(n) * x / s);
+  }
+  function wholeDollars(t) {
+    const r = t.map(Math.floor);
+    r[0] += Math.round(t.reduce((a, b) => a + b, 0)) - r.reduce((a, b) => a + b, 0);
+    return r;
+  }
+  function share(d, w) {                       // split d whole dollars by weights (largest remainder)
+    const W = w.reduce((a, b) => a + b, 0), raw = w.map((x) => d * x / W), fl = raw.map(Math.floor);
+    let left = d - fl.reduce((a, b) => a + b, 0);
+    raw.map((x, i) => [x - fl[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, left).forEach(([, i]) => fl[i]++);
+    return fl;
+  }
+  const payCache = {};
+  function payRows(N) {
+    const START = 25, MIN = 2 * C.entryFee;
+    if (N <= START) return wholeDollars(payTarget(Math.max(1, N)));
+    if (payCache[N]) return payCache[N];
+    let r = wholeDollars(payTarget(START));
+    for (let n = START + 1; n <= N; n++) {
+      let d = netPool(n) - netPool(n - 1);
+      const t = payTarget(n), last = r[r.length - 1];
+      if (last < MIN) { const g = Math.min(d, MIN - last); r[r.length - 1] += g; d -= g; }
+      else if (r.length < t.length && d >= C.entryFee) { r.push(d); d = 0; }
+      if (d > 0) {
+        const def = r.map((x, k) => Math.max(0, (t[k] || 0) - x));
+        const add = share(d, def.some((v) => v > 0) ? def : r.map((_, k) => t[k] || 1));
+        r = r.map((x, i) => x + add[i]);
+      }
+    }
+    return (payCache[N] = r);
+  }
   function payouts(entries) {
     const n = Math.max(1, entries || 1);
-    let t = C.payoutTiers[0];
-    for (const x of C.payoutTiers) if (n >= x.min) t = x;
-    const pool = n * C.entryFee, weekly = weeklyPrize(n) * 4, net = pool - weekly;
-    const rows = t.pct.map((p) => Math.floor(net * p / 100));
-    rows[0] += net - rows.reduce((s, v) => s + v, 0);           // rounding leftovers go to 1st
-    return { pool, weekly: weeklyPrize(n), net, rows, pct: t.pct };
+    const rows = payRows(n), net = netPool(n);
+    return { pool: n * C.entryFee, weekly: weeklyPrize(n), net, rows, pct: rows.map((x) => Math.round(1000 * x / net) / 10) };
   }
   function ord(i) { const s = ["th", "st", "nd", "rd"], v = i % 100; return i + (s[(v - 20) % 10] || s[v] || s[0]); }
   function payoutHTML(entries) {
