@@ -7,7 +7,7 @@ window.TPC = {
   entryFee: 25,                 // $ per entry
   maxEntriesPerPerson: 3,
   contactEmail: "play@theplayoffchallenge.com",
-  showCountsAt: 50,             // hide live entry count / pool until this many paid entries
+  showCountsAt: 10,             // hide live entry count / pool until this many paid entries
 
   // Paste your LeagueSafe league join link here once the league is created.
   // Players always pay on leaguesafe.com — never on this site.

@@ -66,9 +66,11 @@
     return `<p class="small">With <b>${entries}</b> paid entries: pool <b>${money(p.pool)}</b> · weekly high score <b>${money(p.weekly)}</b> × 4 · final prizes <b>${money(p.net)}</b> to the top <b>${p.rows.length}</b></p>
       <table class="tbl"><thead><tr><th>Finish</th><th class="num">Share</th><th class="num">Prize</th></tr></thead><tbody>${out.join("")}</tbody></table>`;
   }
+  const ENTRY_STEPS = Array.from({ length: 20 }, (_, i) => (i + 1) * 25);   // 25, 50, … 500
+  const roundUp25 = (n) => Math.min(500, Math.max(25, Math.ceil(n / 25) * 25));
   function payoutWidget(el, start) {
     if (!el) return;
-    const marks = [25, 50, 100, 150, 200, 225, 250, 300, 400];
+    const marks = ENTRY_STEPS;
     el.innerHTML = `<label for="pe" class="small">Show payouts for <select id="pe">${marks.map((m) => `<option ${m === start ? "selected" : ""}>${m}</option>`).join("")}${marks.includes(start) ? "" : `<option selected>${start}</option>`}</select> paid entries</label><div id="pt"></div>`;
     const draw = () => ($("#pt", el).innerHTML = payoutHTML(Number($("#pe", el).value)));
     $("#pe", el).addEventListener("change", draw); draw();
@@ -186,16 +188,25 @@
       if (n >= (C.showCountsAt || 0)) {          // real numbers once the field is big enough to brag about
         $("#st-a").textContent = n; $("#st-al").textContent = "Paid entries";
         $("#st-b").textContent = money(n * C.entryFee); $("#st-bl").textContent = "Prize pool";
-        prizeTeaser(n);
+        prizeTeaser(n);                         // default the estimate to the real field, rounded up to 25
       }
       $("#st-c").textContent = money(weeklyPrize(n));
     } catch (e) { /* stats optional */ }
   }
+  // "Win $X if N teams enter" — the visitor picks N (steps of 25); it stays in step with the full table
   function prizeTeaser(n) {
-    const el = $("#pz-1st"); if (!el) return;
-    el.textContent = money(payouts(n).rows[0]);
-    $("#pz-at").textContent = n >= (C.showCountsAt || 0) && n !== 225 ? `with ${n} paid entries so far` : `with ${n} entries`;
-    const pe = $("#pe"); if (pe && n !== 225) { if (![...pe.options].some((o) => +o.value === n)) pe.add(new Option(n, n)); pe.value = n; pe.dispatchEvent(new Event("change")); }
+    const sel = $("#pz-n"); if (!sel) return;
+    n = roundUp25(n);
+    if (!sel.options.length) {
+      sel.innerHTML = ENTRY_STEPS.map((m) => `<option value="${m}">${m}</option>`).join("");
+      const show = (v) => { $("#pz-1st").textContent = money(payouts(v).rows[0]); };
+      sel.addEventListener("change", () => {
+        const v = +sel.value; show(v);
+        const pe = $("#pe"); if (pe && +pe.value !== v) { pe.value = v; pe.dispatchEvent(new Event("change")); }
+      });
+      document.addEventListener("change", (e) => { if (e.target.id === "pe" && +sel.value !== +e.target.value) { sel.value = e.target.value; show(+sel.value); } });
+    }
+    sel.value = n; sel.dispatchEvent(new Event("change"));
   }
   async function champTeaser() {
     const box = $("#champ-tease"); if (!box) return;

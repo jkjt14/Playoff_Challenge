@@ -254,3 +254,4 @@ main>.stats{margin:18px 0}
 .medal.m1{background:linear-gradient(145deg,#ffe58a,#d4a017)}
 .medal.m2{background:linear-gradient(145deg,#f1f3f5,#a9b2ba)}
 .medal.m3{background:linear-gradient(145deg,#f3c49b,#b8733a)}
+#pz-n{width:auto;display:inline-block;margin:4px 4px 0 0;padding:4px 26px 4px 10px;border-radius:8px;border:2px solid var(--gold);background:#fff;color:var(--ink);font-weight:800;font-size:1rem;cursor:pointer}
