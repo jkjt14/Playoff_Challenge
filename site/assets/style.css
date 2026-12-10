@@ -309,3 +309,12 @@ details.avail .chips{margin-top:8px}
 .hero-in{max-width:920px}
 .hero-small .hero-banner{width:72px;margin:-22px 0 -16px}
 @media(max-width:600px){.hero-small .hero-banner{display:none}.hero-small .hero-in{grid-template-columns:1fr;text-align:center}}
+
+/* My Teams checklist */
+.tsteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:4px 0 10px}
+.tsteps li{display:flex;align-items:center;gap:6px}
+.tsteps .tick{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:.75rem;font-weight:900;border:2px solid var(--line);color:#fff;flex:none}
+.tsteps .done .tick{background:var(--good);border-color:var(--good)}
+.tsteps .todo b{color:var(--muted, #6b7780)}
+.tsteps .small{margin-left:2px}
+.tsteps b{white-space:nowrap}

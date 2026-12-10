@@ -40,7 +40,7 @@
     more.addEventListener("click", () => { const o = nav.classList.toggle("open"); more.setAttribute("aria-expanded", o); more.textContent = o ? "Less ▴" : "More ▾"; });
     const f = document.createElement("footer");
     f.innerHTML = `© ${new Date().getFullYear()} The Playoff Challenge · Fan-run contest. Not affiliated with the NFL, MyFantasyLeague or LeagueSafe.<br>
-      Questions? <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> · <a href="champions.html">Hall of Champions</a> · <a href="free.html">Free drawing entry</a>`;
+      Questions? <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> · <a href="champions.html">Hall of Champions</a> · <a href="free.html">Free drawing entry</a> · <a href="privacy.html">Privacy</a>`;
     document.body.append(f);
   }
 
@@ -527,6 +527,17 @@
   const apiUrl = (path) => (DEMO ? { pool: "data/demo_pool.json", live: "data/demo_live.json" }[path.split("?")[0]] : C.apiBase + "/" + path);
 
   /* ---------------- My Teams ---------------- */
+  // Registered → Paid → Team live → Lineup set, so players can see where they stand without emailing.
+  function teamSteps(t, wk) {
+    const step = (done, label, note) => `<li class="${done ? "done" : "todo"}"><span class="tick">${done ? "✓" : ""}</span><b>${label}</b>${note ? `<span class="small muted">${note}</span>` : ""}</li>`;
+    return `<ol class="tsteps">
+      ${step(true, "Registered")}
+      ${step(t.paid, "Paid", t.paid ? "" : "Waiting on LeagueSafe")}
+      ${step(t.ready, "Team live", t.ready ? "" : t.paid ? "After Week 16" : "")}
+      ${wk ? step(!!t.saved, "Lineup set", t.saved ? fmtET(t.saved.at) : t.ready ? `${esc(wk.round)}, by ${fmtET(wk.lock)}` : "") : ""}
+    </ol>`;
+  }
+
   async function myteams() {
     const box = $("#mine"), signin = $("#signin");
     const jc = new URLSearchParams(location.search).get("join");
@@ -577,9 +588,9 @@
       ${wk ? `<p><b>${esc(wk.round)}</b> lineups lock <b>${fmtET(wk.lock)}</b> <span class="muted">(${countdownText(new Date(wk.lock))} left)</span></p>` : `<p class="muted">The contest is over — thanks for playing!</p>`}
       ${j.teams.length ? j.teams.map((t) => `
         <div class="team-card">
-          <h3 style="margin-top:8px">${esc(t.name)}
-            ${!t.paid ? '<span class="pill">Awaiting payment</span>' : !t.ready ? '<span class="pill">Goes live after Week 16</span>' : t.saved ? '<span class="pill paid">Lineup set</span>' : wk ? '<span class="pill used">No lineup yet</span>' : ""}</h3>
-          ${t.saved ? `<p class="small muted">Saved ${fmtET(t.saved.at)}</p>` : ""}
+          <h3 style="margin-top:8px">${esc(t.name)}</h3>
+          ${teamSteps(t, wk)}
+          ${!t.paid ? `<p class="small">Not paid yet? <a href="${esc(C.leagueSafeUrl || "register.html")}" target="_blank" rel="noopener">Pay on LeagueSafe</a> with this email. It usually shows here within a few minutes.</p>` : ""}
           <p>${t.ready && wk ? `<a class="btn btn-gold" href="lineup.html?f=${encodeURIComponent(t.fid)}">${t.saved ? "Edit lineup" : "Set lineup"}</a> ` : ""}
              ${t.fid ? `<a class="btn btn-outline" href="used.html?f=${encodeURIComponent(t.fid)}">Used players</a>` : ""}</p>
         </div>`).join("") : `<div class="alert info">No teams found for this email.</div>`}
