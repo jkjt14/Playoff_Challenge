@@ -152,8 +152,8 @@ def champ_row():
     return section(f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{NAVY};border-radius:12px"><tr>
 <td width="120" valign="middle" style="padding:16px 8px 16px 20px"><img src="{IMG}email-champ-2025.png" width="96" alt="2025 champion banner: Freaks 1" style="display:block;width:96px;height:auto;border:0"></td>
 <td valign="middle" style="padding:16px 20px 16px 8px"><p style="margin:0 0 4px;font-family:{BODY};font-size:12px;font-weight:700;letter-spacing:3px;color:{GOLD}">REIGNING CHAMPION</p>
-<p style="margin:0 0 6px;font-family:{HEAD};font-weight:700;font-size:26px;text-transform:uppercase;color:#fff">Freaks 1</p>
-<p style="margin:0;font-family:{BODY};font-size:15px;line-height:1.45;color:#d8e2e6">Seven banners hang in the Hall of Champions. The 2026 spot is still blank.</p></td></tr></table>''', pad="8px 32px 24px")
+<p style="margin:0 0 6px;font-family:{HEAD};font-weight:700;font-size:26px;text-transform:uppercase;color:#fff">Freaks 1 &middot; Shawn F.</p>
+<p style="margin:0;font-family:{BODY};font-size:15px;line-height:1.45;color:#d8e2e6">Shawn is the only two-time champion (2015 and 2025). <b style="color:{GOLD}">Can anyone stop him from making it three?</b></p></td></tr></table>''', pad="8px 32px 24px")
 
 def signoff(extra=""):
     return section(p("Good luck,<br><b>Joel</b><br><span style='color:%s'>Commissioner, The Playoff Challenge</span>" % MUTED, mb=0) + (p(extra, size=14, color=MUTED, mt=14, mb=0) if extra else ""), pad="4px 32px 28px")
@@ -228,7 +228,7 @@ def campaigns(live=None):
             section(callout("Get in early: 2 shots at a free entry", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing — and counts again in the Kickoff drawing on Jan 16. Bring in a friend who’s never played and earn a bonus ticket (up to 5).") , pad="8px 32px 18px"),
             section(button("Register now") + p("Takes about 2 minutes. Closes at Wild Card kickoff, <b>Sat Jan 16, 4:30 PM ET</b>.", size=14, color=MUTED, align="center", mt=10, mb=0), pad="6px 32px 22px"),
             champ_row(),
-            signoff("P.S. Freaks 1 is on the banner. Here’s your shot to take it down."),
+            signoff("P.S. Shawn F. has won it twice. Don’t let him hang a third banner."),
         ])
 
     C["launch-lapsed"] = dict(
