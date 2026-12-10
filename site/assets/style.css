@@ -160,18 +160,97 @@ body[data-page="lineup.html"] section{padding:12px 14px}
 #payouts label{display:block;font-weight:600}
 #payouts select{width:auto;display:inline-block;margin:0 6px;padding:6px 10px}
 
-/* Breaking-news banner (home page) */
-.breaking{background:linear-gradient(135deg,#7a0d12 0%,#b3121b 60%,#d1262e 100%);color:#fff;border-radius:18px;padding:20px 20px 16px;
-  box-shadow:0 10px 28px rgba(122,13,18,.35);border:2px solid #ffd54a;text-align:left}
-.breaking h2{color:#fff;font-size:1.65rem;line-height:1.15;margin:10px 0 6px;font-weight:900}
-.breaking-tag{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#b3121b;font-weight:900;letter-spacing:1.5px;font-size:.75rem;border-radius:999px;padding:5px 12px}
-.breaking-tag .dot{width:9px;height:9px;border-radius:50%;background:#e11;animation:blink 1.2s steps(2,start) infinite}
-@keyframes blink{to{visibility:hidden}}
-.breaking-sub{margin:0 0 10px;font-size:1.05rem;color:#ffe9e9}
-.breaking-list{list-style:none;padding:0;margin:0 0 14px}
-.breaking-list li{padding:6px 0 6px 30px;position:relative;font-weight:600}
-.breaking-list li:before{content:"✓";position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:#ffd54a;color:#7a0d12;font-weight:900;text-align:center;line-height:22px;font-size:.85rem}
-.breaking-btns{margin:0;display:flex;gap:10px;flex-wrap:wrap}
+/* ================= 2026 refresh ================= */
+:root{--display:Oswald,Impact,"Arial Narrow",sans-serif}
+h1,h2,.promo-h,.stat .n,.prize-amt,.flow-n,.kicker{font-family:var(--display)}
+h2{font-weight:600;letter-spacing:.3px;font-size:1.75rem;line-height:1.15}
+.hero h1{font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.hero h1 a{color:inherit;text-decoration:none}
+.hero .tag{font-family:var(--display);font-weight:600;letter-spacing:.6px}
+.hero-small{padding:22px 16px 18px}
+.hero-small h1{font-size:clamp(1.7rem,5vw,2.6rem)}
+.hero-small .tag{font-size:1.05rem;margin-top:.2rem}
+.hero .sub{font-style:normal;font-weight:600;color:#e8eef2;margin-top:.5rem}
+.hero-btns{margin:18px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){.hero{padding:34px 16px 28px}.hero-small{padding:18px 14px 14px}}
+.kicker{display:inline-block;color:var(--teal);font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:.85rem}
+
+/* Ghost button (on dark backgrounds) */
 .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
 .btn-ghost:hover{background:rgba(255,255,255,.12)}
-@media (prefers-reduced-motion:reduce){.breaking-tag .dot{animation:none}}
+
+/* Menu: everything on desktop; the essentials plus "More" on phones */
+nav.top .more{display:none;flex:0 0 auto;border:2px dashed var(--teal);background:#fff;color:var(--teal);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+@media(max-width:760px){
+  nav.top .wrap{flex-wrap:wrap;justify-content:center;overflow:visible;gap:6px;padding:8px 10px}
+  nav.top a{padding:5px 12px;font-size:.86rem}
+  nav.top a.sec{display:none}
+  nav.top.open a.sec{display:inline-block}
+  nav.top .more{display:inline-block;padding:5px 12px;font-size:.86rem}
+}
+
+/* "New for 2026" banner: brand colours, red only for the NEW tag */
+.news{background:linear-gradient(135deg,var(--storm) 0%,var(--storm-2) 70%,#173a3a 100%);color:#fff;border-left:6px solid var(--gold);padding:18px 20px}
+.news h2{color:#fff;margin:8px 0 4px;font-size:1.6rem}
+.news p{margin:0;color:#dfe8ed}
+.news p b{color:var(--gold-2)}
+.news-tag{display:inline-flex;align-items:center;gap:7px;background:var(--bad);color:#fff;font-weight:900;letter-spacing:1.5px;font-size:.72rem;border-radius:999px;padding:4px 11px}
+.news-tag .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.news-tag .dot{animation:none}}
+
+/* Stat strip (stands on its own on the home page) */
+main>.stats{margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.stat .n{font-weight:600;font-size:1.7rem;color:var(--teal);line-height:1.2}
+
+/* How it works: three steps + the three rules */
+.flow{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+@media(min-width:760px){.flow{grid-template-columns:repeat(3,1fr)}}
+.flow li{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px 16px}
+.flow-n{position:absolute;top:-12px;left:14px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-weight:700;font-size:1.1rem;box-shadow:0 2px 0 #b48a1e}
+.flow h3{margin:10px 0 4px;font-size:1.1rem}
+.flow p{margin:0;font-size:.95rem;color:#2c353c}
+.rules-strip{display:grid;gap:10px;margin-top:16px}
+@media(min-width:760px){.rules-strip{grid-template-columns:repeat(3,1fr)}}
+.rules-strip div{border-top:3px solid var(--teal);padding-top:8px}
+.rules-strip b{display:block}
+.rules-strip span{font-size:.9rem;color:var(--muted)}
+
+/* Prizes */
+.prize-hero{display:grid;gap:16px;align-items:center}
+@media(min-width:700px){.prize-hero{grid-template-columns:auto 1fr}}
+.prize-big{background:linear-gradient(160deg,var(--storm),var(--teal));color:#fff;border-radius:14px;padding:16px 22px;text-align:center;border:2px solid var(--gold)}
+.prize-amt{display:block;font-size:2.8rem;font-weight:700;color:var(--gold);line-height:1}
+.prize-lbl{font-size:.85rem;color:#dfe8ed}
+.prize-pts{margin:0;padding-left:20px}
+.prize-pts li{margin:4px 0}
+.payout-details{margin-top:16px}
+.payout-details[open] summary{margin-bottom:8px}
+
+/* Champion teaser on the home page */
+.champ-tease{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}
+.champ-tease h2{margin:2px 0 4px}
+.champ-tease p{margin:0 0 12px}
+.champ-tease-art .banner-svg{width:110px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.final-cta h2{font-size:2rem}
+
+/* Hall of Champions: banners hanging in an arena */
+.arena{background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(246,195,67,.18),transparent 70%),linear-gradient(180deg,#0b1720,#13283a);color:#e8eef2;text-align:center}
+.arena h2{color:#fff;font-size:2rem;margin-top:4px}
+.arena .kicker{color:var(--gold)}
+.rafters{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;padding:26px 0 4px;margin-top:10px;border-top:6px solid #3a4b57}
+.banner{margin:0;width:150px;transform-origin:top center;transition:transform .3s}
+.banner:hover{transform:rotate(-1.5deg)}
+.banner .banner-svg{width:100%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.banner figcaption{font-size:.82rem;color:#cdd8de;margin-top:8px;line-height:1.3}
+.banner figcaption b{color:#fff}
+.banner-next a{display:block}
+.banner-next figcaption{color:var(--gold-2);font-weight:700}
+@media(max-width:600px){.banner{width:42%}}
+
+/* Standings: medals for the top 3 */
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:.85rem;color:#111}
+.medal.m1{background:linear-gradient(145deg,#ffe58a,#d4a017)}
+.medal.m2{background:linear-gradient(145deg,#f1f3f5,#a9b2ba)}
+.medal.m3{background:linear-gradient(145deg,#f3c49b,#b8733a)}

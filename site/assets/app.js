@@ -11,24 +11,31 @@
     ["standings.html", "Standings"], ["used.html", "Used Players"], ["rules.html", "Rules"],
     ["champions.html", "Champions"], ["faq.html", "FAQ"], ["constitution.html", "Constitution"],
   ];
+  // On phones only these show in the menu; the rest sit behind "More"
+  const PRIMARY = new Set(["register.html", "myteams.html", "live.html", "standings.html"]);
   function chrome() {
     const page = document.body.dataset.page || "index.html";
-    const hero = document.body.dataset.hero !== "small" && document.body.dataset.hero !== "none";
+    const mode = document.body.dataset.hero || "big";
+    const big = mode !== "small" && mode !== "none";
     const top = document.createElement("div");
     top.innerHTML = `
-      <header class="hero" ${document.body.dataset.hero === "none" ? "hidden" : hero ? "" : 'style="padding:28px 20px 22px"'}>
+      <header class="hero ${big ? "" : "hero-small"}" ${mode === "none" ? "hidden" : ""}>
         <div class="snow" aria-hidden="true"></div>
-        <h1>The Playoff Challenge</h1>
+        <h1><a href="index.html">The Playoff Challenge</a></h1>
         <p class="tag">Survive the Storm. Claim the Title.</p>
-        ${hero ? '<p class="sub">Pick a new lineup each week of the NFL playoffs — but once you use a player, they’re gone for good.</p>' : ""}
+        ${big ? `<p class="sub">One-and-done NFL playoff fantasy. New lineup every round — use each player once.</p>
+        <p class="hero-btns"><a class="btn btn-gold" href="register.html">REGISTER · $${C.entryFee}</a><a class="btn btn-ghost" href="#how">How it works</a></p>` : ""}
       </header>
       <nav class="top" aria-label="Main"><div class="wrap">
-        ${PAGES.map(([h, t]) => `<a href="${h}" class="${h === page ? "active" : ""}">${t}</a>`).join("")}
+        ${PAGES.map(([h, t]) => `<a href="${h}" class="${h === page ? "active" : ""} ${PRIMARY.has(h) || h === page ? "" : "sec"}">${t}</a>`).join("")}
+        <button type="button" class="more" aria-expanded="false">More ▾</button>
       </div></nav>`;
     document.body.prepend(...top.children);
+    const nav = $("nav.top"), more = $(".more", nav);
+    more.addEventListener("click", () => { const o = nav.classList.toggle("open"); more.setAttribute("aria-expanded", o); more.textContent = o ? "Less ▴" : "More ▾"; });
     const f = document.createElement("footer");
-    f.innerHTML = `© ${C.season + 1} The Playoff Challenge · Fan-run contest. Not affiliated with the NFL, MyFantasyLeague or LeagueSafe.<br>
-      Questions? <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> · <a href="free.html">Free drawing entry</a>`;
+    f.innerHTML = `© ${new Date().getFullYear()} The Playoff Challenge · Fan-run contest. Not affiliated with the NFL, MyFantasyLeague or LeagueSafe.<br>
+      Questions? <a href="mailto:${C.contactEmail}">${C.contactEmail}</a> · <a href="champions.html">Hall of Champions</a> · <a href="free.html">Free drawing entry</a>`;
     document.body.append(f);
   }
 
@@ -141,6 +148,20 @@
       $("#pr-p").textContent = "The drawing runs automatically " + last.drawText + ". Check back shortly.";
       if (!regOpen) $("#pr-btn").hidden = true; else $("#pr-btn").textContent = "REGISTER NOW";
     } else if (pr) pr.hidden = true;
+    $("#fee").textContent = money(C.entryFee);
+    $("#max").textContent = C.maxEntriesPerPerson;
+    $("#st-a").textContent = money(C.entryFee);
+    $("#st-c").textContent = money(C.weeklyPrizeTiers[0].prize) + "+";
+    const lsLinks = document.querySelectorAll("[data-leaguesafe]");
+    lsLinks.forEach((a) => (a.href = C.leagueSafeUrl));
+    const tiers = $("#tiers");
+    if (tiers) tiers.innerHTML = C.weeklyPrizeTiers.map((t, i) => {
+      const next = C.weeklyPrizeTiers[i + 1];
+      return `<tr><td>${t.min}${next ? "–" + (next.min - 1) : "+"}</td><td class="num">${money(t.prize)}</td></tr>`;
+    }).join("");
+    payoutWidget($("#payouts"), 225);
+    prizeTeaser(225);
+    champTeaser();
     try {
       const s = await getStats();
       const ds = s.drawings || {};
@@ -162,26 +183,30 @@
         el.textContent = earlier.map(({ d, w }) => d.name.replace(" Drawing", "") + " winner: " + w.display).join(" · ");
       }
       const n = s.paidEntries || 0;
-      if (n >= (C.showCountsAt || 0)) {
-        $("#st-entries").textContent = n;
-        $("#st-pool").textContent = money(n * C.entryFee);
-      } else {
-        $("#st-entries").textContent = "Open";
-        $("#st-pool").textContent = "Growing";
+      if (n >= (C.showCountsAt || 0)) {          // real numbers once the field is big enough to brag about
+        $("#st-a").textContent = n; $("#st-al").textContent = "Paid entries";
+        $("#st-b").textContent = money(n * C.entryFee); $("#st-bl").textContent = "Prize pool";
+        prizeTeaser(n);
       }
-      $("#st-weekly").textContent = money(weeklyPrize(s.paidEntries || 0));
+      $("#st-c").textContent = money(weeklyPrize(n));
     } catch (e) { /* stats optional */ }
-    $("#fee").textContent = money(C.entryFee);
-    $("#max").textContent = C.maxEntriesPerPerson;
-    const lsLinks = document.querySelectorAll("[data-leaguesafe]");
-    lsLinks.forEach((a) => (a.href = C.leagueSafeUrl));
-    const tiers = $("#tiers");
-    if (tiers) tiers.innerHTML = C.weeklyPrizeTiers.map((t, i) => {
-      const next = C.weeklyPrizeTiers[i + 1];
-      return `<tr><td>${t.min}${next ? "–" + (next.min - 1) : "+"}</td><td class="num">${money(t.prize)}</td></tr>`;
-    }).join("");
-    let n = 0; try { n = (await getStats()).paidEntries || 0; } catch (e) {}
-    payoutWidget($("#payouts"), n >= C.showCountsAt ? n : 225);
+  }
+  function prizeTeaser(n) {
+    const el = $("#pz-1st"); if (!el) return;
+    el.textContent = money(payouts(n).rows[0]);
+    $("#pz-at").textContent = n >= (C.showCountsAt || 0) && n !== 225 ? `with ${n} paid entries so far` : `with ${n} entries`;
+    const pe = $("#pe"); if (pe && n !== 225) { if (![...pe.options].some((o) => +o.value === n)) pe.add(new Option(n, n)); pe.value = n; pe.dispatchEvent(new Event("change")); }
+  }
+  async function champTeaser() {
+    const box = $("#champ-tease"); if (!box) return;
+    try {
+      const s = (await getJSON("data/champions.json")).seasons || [];
+      if (!s.length) return;
+      $("#ct-art").innerHTML = bannerSVG(s[0], 0, s);
+      $("#ct-name").textContent = s[0].team;
+      $("#ct-sub").textContent = `${s[0].season} champion · ${s.length} banners since ${s[s.length - 1].season}. Will your team hang the next one?`;
+      box.hidden = false;
+    } catch (e) {}
   }
 
   /* ---------------- Register ---------------- */
@@ -315,13 +340,14 @@
     $("#upd").textContent = d.updated ? "Updated " + fmtET(d.updated) : "";
     const wk = d.weeks || ["WC", "DIV", "CONF", "SB"];
     const rows = [...d.teams].sort((a, b) => b.total - a.total);
+    const mine = new Set((store.get("myfids") || "").split(",").filter(Boolean));
     const draw = (q = "") => {
       q = q.toLowerCase();
       let rank = 0, last = null;
       box.innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Team</th>${wk.map((w) => `<th class="num">${w}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>
         ${rows.map((t, i) => { if (t.total !== last) { rank = i + 1; last = t.total; } return { t, rank }; })
           .filter(({ t }) => !q || t.name.toLowerCase().includes(q))
-          .map(({ t, rank }) => `<tr><td>${rank}</td><td>${esc(t.name)}</td>${wk.map((_, i) => `<td class="num">${t.weekly[i] == null ? "–" : t.weekly[i].toFixed(1)}</td>`).join("")}<td class="num"><b>${t.total.toFixed(1)}</b></td></tr>`).join("")}
+          .map(({ t, rank }) => `<tr class="${mine.has(t.fid) ? "me" : ""}"><td>${rank <= 3 ? `<span class="medal m${rank}">${rank}</span>` : rank}</td><td>${esc(t.name)}${mine.has(t.fid) ? ' <span class="pill">You</span>' : ""}</td>${wk.map((_, i) => `<td class="num">${t.weekly[i] == null ? "–" : t.weekly[i].toFixed(1)}</td>`).join("")}<td class="num"><b>${t.total.toFixed(1)}</b></td></tr>`).join("")}
       </tbody></table></div>`;
     };
     draw();
@@ -569,20 +595,77 @@
   }
 
   /* ---------------- Champions ---------------- */
+  // Rafter-style championship banners, drawn as SVG (original artwork, one colourway per season)
+  const BANNER_THEMES = [
+    { bg: "#0f5c55", bg2: "#0a3f3a", acc: "#f6c343", ink: "#ffffff" },   // tundra green / gold
+    { bg: "#13283a", bg2: "#0b1720", acc: "#cfd8dc", ink: "#ffffff" },   // storm navy / silver
+    { bg: "#7a0d12", bg2: "#4f070b", acc: "#f6c343", ink: "#ffffff" },   // crimson / gold
+    { bg: "#3b2063", bg2: "#24123f", acc: "#f6c343", ink: "#ffffff" },   // royal purple / gold
+    { bg: "#16181b", bg2: "#000000", acc: "#f6c343", ink: "#ffffff" },   // black / gold
+    { bg: "#1d3f8f", bg2: "#122a63", acc: "#ffffff", ink: "#ffffff" },   // blue / white
+    { bg: "#1d4a2c", bg2: "#11301c", acc: "#ffd766", ink: "#ffffff" },   // forest / pale gold
+    { bg: "#8a4b12", bg2: "#5c300a", acc: "#fff1c9", ink: "#ffffff" },   // bronze / cream
+  ];
+  function nameLines(name) {
+    const words = String(name).trim().split(/\s+/);
+    if (words.length === 1 || name.length <= 11) return [name];
+    let best = [name], bestW = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(" "), b = words.slice(i).join(" "), w = Math.max(a.length, b.length);
+      if (w < bestW) { bestW = w; best = [a, b]; }
+    }
+    return best;
+  }
+  function bannerSVG(c, i, all) {
+    const t = BANNER_THEMES[(all.length - 1 - i) % BANNER_THEMES.length];   // oldest season keeps its colours as new ones are added
+    const id = "bn" + esc(c.season) + "_" + i;
+    const lines = nameLines(c.team).map((l) => l.toUpperCase());
+    const longest = Math.max(...lines.map((l) => l.length));
+    const fs = Math.max(15, Math.min(28, 136 / (longest * 0.66)));
+    const y0 = lines.length === 1 ? 238 : 226;
+    const trophy = `<g transform="translate(100 96)" fill="${t.acc}">
+        <path d="M-22 -30 H22 V-14 C22 6 12 18 0 20 C-12 18 -22 6 -22 -14 Z"/>
+        <path d="M-22 -24 C-38 -24 -38 0 -18 4" fill="none" stroke="${t.acc}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M22 -24 C38 -24 38 0 18 4" fill="none" stroke="${t.acc}" stroke-width="5" stroke-linecap="round"/>
+        <rect x="-4" y="19" width="8" height="10"/><rect x="-16" y="29" width="32" height="7" rx="2"/>
+        <path d="M0 -22 l3 6.5 7 .8 -5.2 4.8 1.4 7 -6.2 -3.5 -6.2 3.5 1.4 -7 -5.2 -4.8 7 -.8z" fill="${t.bg}"/></g>`;
+    return `<svg class="banner-svg" viewBox="0 0 200 340" role="img" aria-label="${esc(c.season)} champion banner: ${esc(c.team)}">
+      <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="url(#${id}g)"/>
+      <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="url(#${id}s)"/>
+      <path d="M24 22 H176 V290 L100 323 L24 290 Z" fill="none" stroke="${t.acc}" stroke-width="2.5"/>
+      <rect x="4" y="4" width="192" height="12" rx="6" fill="#c9a23a"/><rect x="4" y="4" width="192" height="5" rx="2.5" fill="#f3d27a"/>
+      <text x="100" y="44" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="11" letter-spacing="2" font-weight="600" textLength="138" lengthAdjust="spacingAndGlyphs">THE PLAYOFF CHALLENGE</text>
+      ${trophy}
+      <text x="100" y="172" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700" letter-spacing="1">${esc(c.season)}</text>
+      <text x="100" y="193" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="14" letter-spacing="5" font-weight="600">CHAMPION</text>
+      <line x1="56" y1="203" x2="144" y2="203" stroke="${t.acc}" stroke-width="1.5" opacity=".7"/>
+      ${lines.map((l, k) => `<text x="100" y="${y0 + k * (fs + 4)}" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" letter-spacing=".5"${l.length * fs * 0.62 > 138 ? ' textLength="138" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(l)}</text>`).join("")}
+      <g fill="${t.acc}" transform="translate(100 282)">${[-18, 0, 18].map((x) => `<path transform="translate(${x} 0) scale(.9)" d="M0 -7 l2.1 4.6 5 .6 -3.7 3.4 1 5 -4.4 -2.5 -4.4 2.5 1 -5 -3.7 -3.4 5 -.6z"/>`).join("")}</g>
+    </svg>`;
+  }
+  function nextBannerSVG(season) {
+    return `<svg class="banner-svg" viewBox="0 0 200 340" role="img" aria-label="${season} champion banner, not yet won">
+      <rect x="4" y="4" width="192" height="12" rx="6" fill="#c9a23a" opacity=".6"/>
+      <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="rgba(255,255,255,.04)" stroke="#f6c343" stroke-width="2.5" stroke-dasharray="8 7"/>
+      <text x="100" y="150" text-anchor="middle" fill="#f6c343" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700">${season}</text>
+      <text x="100" y="178" text-anchor="middle" fill="#cdd8de" font-family="Oswald,Impact,sans-serif" font-size="14" letter-spacing="4">CHAMPION</text>
+      <text x="100" y="232" text-anchor="middle" fill="#ffffff" font-family="Oswald,Impact,sans-serif" font-size="28" font-weight="700" textLength="132" lengthAdjust="spacingAndGlyphs">YOUR TEAM?</text>
+    </svg>`;
+  }
   async function champions() {
     const box = $("#champs");
     const j = await getJSON("data/champions.json").catch(() => ({ seasons: [] }));
     const s = j.seasons || [];
     if (!s.length) { box.innerHTML = `<div class="alert info">The champions list is coming soon.</div>`; return; }
-    const top = s[0];
+    const next = C.season > +s[0].season ? C.season : null;
     box.innerHTML = `
-      <div class="promo" style="margin-bottom:16px"><div class="promo-tag">${esc(top.season)} CHAMPION</div>
-        <h3 style="margin:6px 0">${esc(top.team)}</h3><p>${esc(top.owner || "")}${top.points ? " · " + esc(top.points) + " pts" : ""}${top.prize ? " · won " + money(top.prize) : ""}</p></div>
-      ${(() => { const P = s.some((x) => x.points), R = s.some((x) => x.runnerUp);
-        return `<table class="tbl"><thead><tr><th>Season</th><th>Champion</th>${P ? '<th class="num">Points</th>' : ""}${R ? "<th>Runner-up</th>" : ""}</tr></thead><tbody>
-      ${s.map((x) => `<tr><td>${esc(x.season)}</td><td><b>${esc(x.team)}</b>${x.owner ? `<br><span class="small muted">${esc(x.owner)}</span>` : ""}</td>${P ? `<td class="num">${esc(x.points || "")}</td>` : ""}${R ? `<td>${esc(x.runnerUp || "")}</td>` : ""}</tr>`).join("")}`; })()}
-      </tbody></table>
-      ${s.some((x) => x.entries) ? `<p class="small muted">Field sizes: ${s.filter((x) => x.entries).map((x) => esc(x.season) + ": " + esc(x.entries)).join(" · ")}</p>` : ""}`;
+      <div class="rafters">
+        ${next ? `<figure class="banner banner-next"><a href="register.html">${nextBannerSVG(next)}</a><figcaption>Enter for ${next}</figcaption></figure>` : ""}
+        ${s.map((c, i) => `<figure class="banner">${bannerSVG(c, i, s)}<figcaption><b>${esc(c.team)}</b>${c.owner ? ` · ${esc(c.owner)}` : ""}${c.points ? `<br>${esc(c.points)} pts` : ""}</figcaption></figure>`).join("")}
+      </div>
+      <p class="small muted center" style="margin-top:14px">${s.length} champions since ${esc(s[s.length - 1].season)}. The contest took a few seasons off between 2020 and 2025.</p>`;
   }
   function rules() {
     const f = (d) => new Date(d).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
@@ -650,12 +733,15 @@
     if (d.referralCap) C.referralCap = d.referralCap;
   }
   document.addEventListener("DOMContentLoaded", async () => {
-    await Promise.race([loadDates(), new Promise((r) => setTimeout(r, 2500))]);
-    chrome();
-    const page = document.body.dataset.page;
-    ({ "index.html": home, "register.html": register, "standings.html": standings, "used.html": used, "myteams.html": myteams, "free.html": free, "lineup.html": lineup, "live.html": live, "rules.html": rules, "champions.html": champions }[page] || (() => {}))();
+    chrome();                                   // header, menu and footer draw instantly
     document.querySelectorAll("[data-leaguesafe]").forEach((a) => (a.href = C.leagueSafeUrl));
     document.querySelectorAll("[data-fee]").forEach((e) => (e.textContent = money(C.entryFee)));
+    const page = document.body.dataset.page;
+    // only pages that show lock times or the open week wait for the backend's dates
+    const DATED = new Set(["myteams.html", "lineup.html", "live.html", "rules.html"]);
+    if (DATED.has(page)) await Promise.race([loadDates(), new Promise((r) => setTimeout(r, 2500))]);
+    else loadDates();
+    ({ "index.html": home, "register.html": register, "standings.html": standings, "used.html": used, "myteams.html": myteams, "free.html": free, "lineup.html": lineup, "live.html": live, "rules.html": rules, "champions.html": champions }[page] || (() => {}))();
   });
   window.TPCUtil = { baseEmail, sha256, weeklyPrize };
 })();
