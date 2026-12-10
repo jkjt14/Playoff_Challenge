@@ -536,10 +536,12 @@ const openWeek_ = () => {
   return w ? Object.assign({}, w, { lock: lockOf_(w).toISOString() }) : null;
 };
 const ROSTER_MAX = { QB: 1, RB: 3, WR: 4, TE: 2, Def: 1 };   // 9 starters: 1 QB, 2 RB, 3 WR, 1 TE, 1 FLEX, 1 DEF
+// Settings are cleaned so a stray space, comma, "https://" or trailing slash can't break MFL calls
+const clean_ = (v) => String(v || '').trim().replace(/^https?:\/\//i, '').replace(/,/g, '.').replace(/\/.*$/, '');
 const MFL = {
-  host: P.getProperty('MFL_HOST') || 'api.myfantasyleague.com',
-  league: P.getProperty('MFL_LEAGUE_ID') || '',
-  year: P.getProperty('MFL_YEAR') || '2026',
+  host: clean_(P.getProperty('MFL_HOST')) || 'api.myfantasyleague.com',
+  league: String(P.getProperty('MFL_LEAGUE_ID') || '').replace(/\D/g, ''),
+  year: String(P.getProperty('MFL_YEAR') || '2026').replace(/\D/g, '') || '2026',
   ua: 'ThePlayoffChallenge/1.0 (thepffl2002@gmail.com)',
 };
 
@@ -737,10 +739,14 @@ function mflExport_(type, params, ttl) {
   const cache = CacheService.getScriptCache();
   const hit = cache.get(key);
   if (hit) return JSON.parse(hit);
-  const r = UrlFetchApp.fetch('https://' + MFL.host + '/' + MFL.year + '/export?TYPE=' + type + '&JSON=1&' + q,
+  // League-wide data (players, NFL schedule, injuries) is only served by api.myfantasyleague.com;
+  // league data (anything with L=) is served by the league's own server.
+  const host = params.L ? MFL.host : 'api.myfantasyleague.com';
+  const r = UrlFetchApp.fetch('https://' + host + '/' + MFL.year + '/export?TYPE=' + type + '&JSON=1&' + q,
     { muteHttpExceptions: true, headers: { 'User-Agent': MFL.ua } });
   if (r.getResponseCode() !== 200) return null;
   const txt = r.getContentText();
+  if (/"error"/.test(txt.slice(0, 300))) return null;   // never cache an MFL error reply
   if (txt.length < 95000) cache.put(key, txt, ttl);
   return JSON.parse(txt);
 }
