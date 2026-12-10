@@ -354,26 +354,57 @@ function dailySummary() {
     'Registered entries: ' + reg + '\nPaid entries: ' + paid + '\nPrize pool: ' + money_(paid * CFG.fee) +
     DRAWINGS.map((d) => '\n' + d.name + ' tickets: ' + ticketPool_(d).length + (P.getProperty('WIN_' + d.id) ? ' (drawn)' : '')).join('') +
     '\nPaid teams created on MFL: ' + created + ' / ' + paidTeams +
-    '\nPayments needing review: ' + review + helpSummary_() + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
+    '\nPayments needing review: ' + review + helpSummary_() + (P.getProperty('MC_LAST_ERROR') ? '\n\nLast Mailchimp error: ' + P.getProperty('MC_LAST_ERROR') : '') + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
 }
 
 /* ------------------------------------------------------------------ */
 /* 5. Mailchimp                                                         */
 /* ------------------------------------------------------------------ */
 function mcUpsert_(email, name, tags) {
-  if (!CFG.mcKey || !CFG.mcList) return;
+  if (!CFG.mcKey || !CFG.mcList) { console.warn('Mailchimp: MAILCHIMP_KEY or MAILCHIMP_LIST not set'); return { ok: false, error: 'MAILCHIMP_KEY or MAILCHIMP_LIST script property is missing' }; }
   try {
-    const dc = CFG.mcKey.split('-')[1];
-    const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, email.toLowerCase())
+    const key = String(CFG.mcKey).trim(), list = String(CFG.mcList).trim();
+    const dc = key.split('-').pop();
+    const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(email).trim().toLowerCase())
       .map((b) => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
-    const base = 'https://' + dc + '.api.mailchimp.com/3.0/lists/' + CFG.mcList + '/members/' + hash;
-    const auth = { Authorization: 'Basic ' + Utilities.base64Encode('x:' + CFG.mcKey) };
-    const [first, ...rest] = String(name || '').split(' ');
-    UrlFetchApp.fetch(base, { method: 'put', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
-      payload: JSON.stringify({ email_address: email, status_if_new: 'subscribed', merge_fields: { FNAME: first || '', LNAME: rest.join(' ') } }) });
-    UrlFetchApp.fetch(base + '/tags', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+    const base = 'https://' + dc + '.api.mailchimp.com/3.0/lists/' + list + '/members/' + hash;
+    const auth = { Authorization: 'Basic ' + Utilities.base64Encode('x:' + key) };
+    const [first, ...rest] = String(name || '').trim().split(/\s+/);
+    const r1 = UrlFetchApp.fetch(base, { method: 'put', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+      payload: JSON.stringify({ email_address: String(email).trim(), status_if_new: 'subscribed', merge_fields: { FNAME: first || '', LNAME: rest.join(' ') } }) });
+    const r2 = UrlFetchApp.fetch(base + '/tags', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
       payload: JSON.stringify({ tags: tags.map((t) => ({ name: t, status: 'active' })) }) });
-  } catch (err) { console.warn('Mailchimp', err); }
+    const bad = [r1, r2].find((r) => r.getResponseCode() >= 300);
+    if (bad) {
+      let detail = bad.getContentText();
+      try { const j = JSON.parse(detail); detail = j.title + ': ' + j.detail; } catch (e) {}
+      const msg = email + ' → ' + bad.getResponseCode() + ' ' + detail.slice(0, 300);
+      console.warn('Mailchimp', msg);
+      P.setProperty('MC_LAST_ERROR', new Date().toISOString() + ' ' + msg);
+      return { ok: false, error: msg };
+    }
+    return { ok: true };
+  } catch (err) {
+    console.warn('Mailchimp', err);
+    P.setProperty('MC_LAST_ERROR', new Date().toISOString() + ' ' + email + ' → ' + err);
+    return { ok: false, error: String(err) };
+  }
+}
+
+/**
+ * Run once from the editor (select mcSyncAll → Run): adds every registrant to Mailchimp with
+ * "2026 Registered", plus "2026 Paid" for anyone who has paid. Safe to re-run. Read the log for results.
+ */
+function mcSyncAll() {
+  const regs = rows_('reg').filter((r) => r.Status !== 'Removed' && r.Email);
+  let ok = 0; const errs = [];
+  regs.forEach((r) => {
+    const tags = [CFG.season + ' Registered'].concat(Number(r.PaidEntries || 0) > 0 ? [CFG.season + ' Paid'] : []);
+    const res = mcUpsert_(r.Email, r.Name, tags);
+    res.ok ? ok++ : errs.push(res.error);
+  });
+  rows_('free').forEach((f) => { if (f.Email) { const res = mcUpsert_(f.Email, f.Name, [CFG.season + ' Free entry']); res.ok ? ok++ : errs.push(res.error); } });
+  Logger.log('Mailchimp sync: ' + ok + ' OK, ' + errs.length + ' failed' + (errs.length ? '\n' + errs.join('\n') : ''));
 }
 
 /* ------------------------------------------------------------------ */
