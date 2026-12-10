@@ -318,3 +318,4 @@ details.avail .chips{margin-top:8px}
 .tsteps .todo b{color:var(--muted, #6b7780)}
 .tsteps .small{margin-left:2px}
 .tsteps b{white-space:nowrap}
+.test-banner{margin:12px auto;max-width:920px}

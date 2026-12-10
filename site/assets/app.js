@@ -969,6 +969,13 @@
     const DATED = new Set(["myteams.html", "lineup.html", "live.html", "rules.html"]);
     if (DATED.has(page)) await Promise.race([loadDates(), new Promise((r) => setTimeout(r, 2500))]);
     else loadDates();
+    // While the backend runs a regular-season test week, tell players it's a practice league.
+    if (["myteams.html", "lineup.html", "live.html"].includes(page) && C.weeks.some((w) => /^test/i.test(w.round || ""))) {
+      const b = document.createElement("div");
+      b.className = "alert info test-banner";
+      b.innerHTML = `<b>Practice round.</b> Your team is in a test league using regular-season games. Feel free to try setting a lineup — it doesn't count. The test league is deleted when MyFantasyLeague opens playoff leagues after Week 16, and your paid team moves to the real contest automatically.`;
+      $("main").prepend(b);
+    }
     ({ "index.html": home, "register.html": register, "standings.html": standings, "used.html": used, "myteams.html": myteams, "free.html": free, "lineup.html": lineup, "live.html": live, "rules.html": rules, "champions.html": champions }[page] || (() => {}))();
   });
   window.TPCUtil = { baseEmail, sha256, weeklyPrize };
