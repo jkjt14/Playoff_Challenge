@@ -399,8 +399,11 @@
   async function standings() {
     const box = $("#standings");
     let d;
-    try { d = await getJSON("data/standings.json"); } catch (e) { box.innerHTML = `<p class="muted">Standings appear here once Wild Card weekend kicks off.</p>`; return; }
-    demoBanner(d);
+    try { d = await getJSON("data/standings.json"); } catch (e) { d = { demo: true }; }
+    if (d.demo || !(d.teams || []).length) {          // no sample teams in public: real standings start at Wild Card
+      box.innerHTML = `<div class="alert info">Standings appear here once Wild Card weekend kicks off, ${fmtET(C.weeks[0].lock)}.</div>`;
+      $("#winners").innerHTML = `<tr><td colspan="3" class="muted">No completed weeks yet.</td></tr>`; $("#q").hidden = true; return;
+    }
     $("#upd").textContent = d.updated ? "Updated " + fmtET(d.updated) : "";
     const wk = d.weeks || ["WC", "DIV", "CONF", "SB"];
     const rows = [...d.teams].sort((a, b) => b.total - a.total);
@@ -452,8 +455,12 @@
   async function used() {
     const box = $("#used");
     let d;
-    try { d = await getJSON("data/used.json"); } catch (e) { box.innerHTML = `<p class="muted">Used players appear here after each week's lineups lock.</p>`; $("#owned").innerHTML = ""; return; }
-    demoBanner(d);
+    try { d = await getJSON("data/used.json"); } catch (e) { d = { demo: true }; }
+    if (d.demo) {
+      $("#owned").innerHTML = `<p class="muted">The first report appears when Wild Card lineups lock, ${fmtET(C.weeks[0].lock)}.</p>`;
+      box.innerHTML = `<p class="muted">Each team’s used and still-available players appear here once the playoff league opens after Week 16.</p>`;
+      $("#team").closest("section").querySelector("label").hidden = true; $("#team").hidden = true; return;
+    }
     ownedReport(d);
     $("#upd").textContent = d.updated ? "Updated " + fmtET(d.updated) : "";
     const teams = Object.entries(d.teams).map(([fid, t]) => ({ fid, ...t })).sort((a, b) => a.name.localeCompare(b.name));
