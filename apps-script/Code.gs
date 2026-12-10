@@ -277,7 +277,8 @@ function findByName_(regs, payName, entries) {
 }
 
 function matchPayments_() {
-  const pays = rows_('pay').filter((p) => p.Status === 'New' || (p.Status === 'Review' && p.MatchedRegID));
+  // Review rows are retried every run too: someone who pays first and registers later is matched automatically.
+  const pays = rows_('pay').filter((p) => p.Status === 'New' || p.Status === 'Review');
   if (!pays.length) return;
   const regs = rows_('reg').filter((r) => r.Status !== 'Removed');
   const unmatched = [];
@@ -291,8 +292,7 @@ function matchPayments_() {
     }
     if (!reg && p.PayerName) reg = findByName_(regs, p.PayerName, Number(p.Entries));   // only if unambiguous
     if (!reg || !p.Entries) {
-      set_('pay', p._row, 'Status', 'Review');
-      unmatched.push(p);
+      if (p.Status === 'New') { set_('pay', p._row, 'Status', 'Review'); unmatched.push(p); }   // tell Joel once, not every run
       return;
     }
     applyPayment_(reg, p);
@@ -300,6 +300,7 @@ function matchPayments_() {
   if (unmatched.length) {
     sendMail_(CFG.admin, 'Playoff Challenge: ' + unmatched.length + ' LeagueSafe payment(s) need a match',
       'LeagueSafe only gives the payer\'s name, and these didn\'t match exactly one registration.\n' +
+      'If they simply paid before registering, nothing to do: they match automatically within 10 minutes of registering.\n' +
       'Open the Payments tab, type the RegID (from the Registrations tab) into MatchedRegID for each row marked Review, ' +
       'and fix Entries if needed. It applies on the next run (within 10 minutes).\n\n' +
       unmatched.map((p) => '- ' + (p.PayerName || '?') + ' <' + (p.PayerEmail || '?') + '> ' + money_(p.Amount) + ' — ' + p.Subject).join('\n'));
