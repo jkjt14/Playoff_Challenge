@@ -5,32 +5,37 @@
       "season": "2025",
       "team": "Freaks 1",
       "points": "467.96",
-      "entries": 39
+      "entries": 39,
+      "owner": "Shawn F."
     },
     {
       "season": "2020",
       "team": "Taint Toucher",
       "points": "490.44",
       "entries": 29,
-      "note": "Invite-only"
+      "note": "Invite-only",
+      "owner": "Thomas H."
     },
     {
       "season": "2019",
       "team": "NoMercy",
       "points": "523.70",
-      "entries": 256
+      "entries": 256,
+      "owner": "Blace N."
     },
     {
       "season": "2018",
       "team": "Gsgators",
       "points": "414.675",
-      "entries": 230
+      "entries": 230,
+      "owner": "George N."
     },
     {
       "season": "2017",
       "team": "Scruf1118",
       "points": "511.75",
-      "entries": 115
+      "entries": 115,
+      "owner": "Kevin B."
     },
     {
       "season": "2016",
@@ -42,7 +47,8 @@
       "season": "2015",
       "team": "Freaks",
       "points": "433.575",
-      "entries": 115
+      "entries": 115,
+      "owner": "Shawn F."
     }
   ]
 }
