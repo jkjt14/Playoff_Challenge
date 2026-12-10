@@ -15,6 +15,7 @@ franchise email list for the My Teams lookup.
 Env vars (GitHub secrets):
   MFL_LEAGUE_ID, MFL_YEAR (default 2026), MFL_USER, MFL_PASS (commissioner, for emails only)
 """
+import re
 import hashlib, json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from http.cookiejar import CookieJar
@@ -102,7 +103,9 @@ def main():
     pub = opener()
     host = find_host(pub)
     league = get(pub, host, "league")["league"]
-    franchises = {f["id"]: f for f in as_list(league["franchises"]["franchise"])}
+    # skip MFL's unclaimed placeholder teams ("Franchise 40" …) — only real entries are listed
+    franchises = {f["id"]: f for f in as_list(league["franchises"]["franchise"])
+                  if not re.match(r"^Franchise \d+$", f.get("name", "").strip())}
     start, end = int(league.get("startWeek", 1)), int(league.get("endWeek", 4))
     weeks = list(range(start, end + 1))[:4]
     now = datetime.now(timezone.utc).isoformat()

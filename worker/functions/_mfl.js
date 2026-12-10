@@ -7,8 +7,11 @@ export const asList = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
 export async function mfl(env, type, params = {}, ttl = 60) {
   const q = new URLSearchParams({ TYPE: type, JSON: "1", ...params });
-  if (!["players", "nflSchedule", "injuries"].includes(type)) q.set("L", env.MFL_LEAGUE_ID);
-  const url = `https://${env.MFL_HOST || "api.myfantasyleague.com"}/${env.MFL_YEAR || "2026"}/export?${q}`;
+  // league-wide data (players, NFL schedule, injuries) is only served by api.myfantasyleague.com
+  const global = ["players", "nflSchedule", "injuries"].includes(type);
+  if (!global) q.set("L", env.MFL_LEAGUE_ID);
+  const host = global ? "api.myfantasyleague.com" : (env.MFL_HOST || "api.myfantasyleague.com");
+  const url = `https://${host}/${env.MFL_YEAR || "2026"}/export?${q}`;
   const r = await fetch(url, { headers: { "User-Agent": UA }, cf: { cacheTtl: ttl, cacheEverything: true } });
   if (!r.ok) throw new Error(`MFL ${type} ${r.status}`);
   return r.json();

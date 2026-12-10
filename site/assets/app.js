@@ -400,45 +400,89 @@
     const wk = d.weeks || ["WC", "DIV", "CONF", "SB"];
     const rows = [...d.teams].sort((a, b) => b.total - a.total);
     const mine = new Set((store.get("myfids") || "").split(",").filter(Boolean));
-    const draw = (q = "") => {
+    let only = null, gname = "";
+    const draw = (q = $("#q").value || "") => {
       q = q.toLowerCase();
       let rank = 0, last = null;
-      box.innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Team</th>${wk.map((w) => `<th class="num">${w}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>
-        ${rows.map((t, i) => { if (t.total !== last) { rank = i + 1; last = t.total; } return { t, rank }; })
+      const pool = only ? rows.filter((t) => only.has(t.fid)) : rows;
+      box.innerHTML = `${only ? `<p class="small"><b>${esc(gname)}</b> · ${pool.length} team${pool.length === 1 ? "" : "s"} · ranks within the group, overall place in grey</p>` : ""}<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Team</th>${wk.map((w) => `<th class="num">${w}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>
+        ${pool.map((t, i) => { if (t.total !== last) { rank = i + 1; last = t.total; } return { t, rank }; })
           .filter(({ t }) => !q || t.name.toLowerCase().includes(q))
-          .map(({ t, rank }) => `<tr class="${mine.has(t.fid) ? "me" : ""}"><td>${rank <= 3 ? `<span class="medal m${rank}">${rank}</span>` : rank}</td><td>${esc(t.name)}${mine.has(t.fid) ? ' <span class="pill">You</span>' : ""}</td>${wk.map((_, i) => `<td class="num">${t.weekly[i] == null ? "–" : t.weekly[i].toFixed(1)}</td>`).join("")}<td class="num"><b>${t.total.toFixed(1)}</b></td></tr>`).join("")}
+          .map(({ t, rank }) => `<tr class="${mine.has(t.fid) ? "me" : ""}"><td>${rank <= 3 ? `<span class="medal m${rank}">${rank}</span>` : rank}${only ? ` <span class="small muted">${overall[t.fid]}</span>` : ""}</td><td>${esc(t.name)}${mine.has(t.fid) ? ' <span class="pill">You</span>' : ""}</td>${wk.map((_, i) => `<td class="num">${t.weekly[i] == null ? "–" : t.weekly[i].toFixed(1)}</td>`).join("")}<td class="num"><b>${t.total.toFixed(1)}</b></td></tr>`).join("")}
       </tbody></table></div>`;
     };
+    const overall = {}; { let r = 0, l = null; rows.forEach((t, i) => { if (t.total !== l) { r = i + 1; l = t.total; } overall[t.fid] = r; }); }
     draw();
     $("#q").addEventListener("input", (e) => draw(e.target.value));
+    groupBar(box, (set, name) => { only = set; gname = name; draw(); });
     const ww = $("#winners");
     ww.innerHTML = (d.weeklyWinners || []).length
       ? d.weeklyWinners.map((w) => `<tr><td>${esc(w.week)}</td><td>${w.teams.map(esc).join(", ")}</td><td class="num">${w.score.toFixed(1)}</td></tr>`).join("")
       : `<tr><td colspan="3" class="muted">No completed weeks yet.</td></tr>`;
   }
 
-  /* ---------------- Used players ---------------- */
+  /* ---------------- Used players, most started, still available ---------------- */
+  const POS_ORDER = ["QB", "RB", "WR", "TE", "Def"];
+  const posLabel = (p) => (p === "Def" ? "Defense" : p);
+  function ownedReport(d) {
+    const box = $("#owned");
+    const teams = Object.values(d.teams || {});
+    const rounds = (d.rounds || ["WC", "DIV", "CONF", "SB"]).filter((r) => teams.some((t) => t.used.some((u) => u.week === r)));
+    if (!rounds.length) { box.innerHTML = `<p class="muted">The first report appears when Wild Card lineups lock.</p>`; return; }
+    let round = rounds[rounds.length - 1], pos = "";
+    const draw = () => {
+      const starters = teams.filter((t) => t.used.some((u) => u.week === round));
+      const n = starters.length, count = {};
+      starters.forEach((t) => [...new Map(t.used.filter((u) => u.week === round).map((u) => [u.pid, u])).values()]   // once per team
+        .forEach((u) => { (count[u.pid] = count[u.pid] || { ...u, c: 0 }).c++; }));
+      const list = Object.values(count).filter((p) => !pos || p.pos === pos).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name)).slice(0, 25);
+      box.innerHTML = `<div class="chips grp-bar">${rounds.map((r) => `<button type="button" class="chip ${r === round ? "on" : ""}" data-r="${r}">${r}</button>`).join("")}</div>
+        <div class="chips grp-bar">${["", ...POS_ORDER].map((p) => `<button type="button" class="chip ${p === pos ? "on" : ""}" data-p="${p}">${p ? posLabel(p) : "All"}</button>`).join("")}</div>
+        <p class="small muted">${n} team${n === 1 ? "" : "s"} set a ${esc(round)} lineup.</p>
+        <div class="own">${list.map((p) => { const pct = Math.round((100 * p.c) / n); return `<div class="own-row"><span class="own-name"><b>${esc(p.name)}</b> <span class="muted small">${esc(p.pos)} · ${esc(p.nfl)}</span></span><span class="own-bar"><i style="width:${pct}%"></i></span><span class="own-pct">${pct}%</span></div>`; }).join("") || '<p class="muted">Nobody started one.</p>'}</div>`;
+    };
+    box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.r) round = b.dataset.r; if (b.dataset.p !== undefined) pos = b.dataset.p; draw(); });
+    draw();
+  }
   async function used() {
     const box = $("#used");
     let d;
-    try { d = await getJSON("data/used.json"); } catch (e) { box.innerHTML = `<p class="muted">Used players appear here after each week's lineups lock.</p>`; return; }
+    try { d = await getJSON("data/used.json"); } catch (e) { box.innerHTML = `<p class="muted">Used players appear here after each week's lineups lock.</p>`; $("#owned").innerHTML = ""; return; }
     demoBanner(d);
+    ownedReport(d);
     $("#upd").textContent = d.updated ? "Updated " + fmtET(d.updated) : "";
     const teams = Object.entries(d.teams).map(([fid, t]) => ({ fid, ...t })).sort((a, b) => a.name.localeCompare(b.name));
     const sel = $("#team");
-    sel.innerHTML = `<option value="">Choose a team…</option>` + teams.map((t) => `<option value="${t.fid}">${esc(t.name)}</option>`).join("");
+    const mine = new Set((store.get("myfids") || "").split(",").filter(Boolean));
+    sel.innerHTML = `<option value="">Choose a team…</option>` + teams.map((t) => `<option value="${t.fid}">${esc(t.name)}${mine.has(t.fid) ? " (yours)" : ""}</option>`).join("");
     const pre = new URLSearchParams(location.search).get("f");
-    const show = (fid) => {
+    // players eligible in the next round (NFL teams still playing), for the "still available" list
+    const wk = openWeek();
+    let pool = null;
+    const getPool = async () => { if (pool || !wk) return pool; try { pool = (await getJSON(apiUrl(`pool?w=${wk.mflWeek}`))).players || []; } catch (e) { pool = []; } return pool; };
+    const show = async (fid) => {
       const t = d.teams[fid];
       if (!t) { box.innerHTML = ""; return; }
-      const order = ["QB", "RB", "WR", "TE", "Def"];
       const by = {}; t.used.forEach((p) => (by[p.pos] = by[p.pos] || []).push(p));
-      box.innerHTML = `<p><b>${esc(t.name)}</b> has used <b>${t.used.length}</b> player${t.used.length === 1 ? "" : "s"}. They can't be started again.</p>` +
-        order.filter((pos) => by[pos]).map((pos) => `<h3>${pos === "Def" ? "Defense / ST" : pos}</h3><div class="chips">${by[pos].map((p) => `<span class="chip"><b>${esc(p.week)}</b>${esc(p.name)} <span class="muted">${esc(p.nfl)}</span></span>`).join("")}</div>`).join("") +
-        (mflLineup(fid) ? `<p style="margin-top:16px"><a class="btn btn-teal" href="${mflLineup(fid)}">Set this team’s lineup on MFL</a></p>` : "");
+      let html = `<h3>Used (${t.used.length})</h3>` + (t.used.length
+        ? POS_ORDER.filter((pos) => by[pos]).map((pos) => `<p class="small" style="margin:8px 0 4px"><b>${posLabel(pos)}</b></p><div class="chips">${by[pos].map((p) => `<span class="chip"><b>${esc(p.week)}</b>${esc(p.name)} <span class="muted">${esc(p.nfl)}</span></span>`).join("")}</div>`).join("")
+        : `<p class="muted">None yet — every player is still available.</p>`);
+      box.innerHTML = html + (wk ? `<p class="muted small">Loading who’s still available…</p>` : "");
+      if (!wk) return;
+      const usedIds = new Set(t.used.map((u) => u.pid));
+      const left = (await getPool()).filter((p) => !usedIds.has(p.id));
+      if (!left.length) { box.innerHTML = html; return; }
+      const lb = {}; left.forEach((p) => (lb[p.pos] = lb[p.pos] || []).push(p));
+      html += `<h3>Still available for ${esc(wk.round)}</h3><p class="small muted">Everyone on the NFL teams playing that round who this team hasn’t used, A–Z by NFL team.</p>` +
+        POS_ORDER.filter((pos) => lb[pos]).map((pos) => {
+          const ps = lb[pos].sort((a, b) => a.team.localeCompare(b.team) || a.name.localeCompare(b.name));
+          return `<details class="avail"><summary>${posLabel(pos)} <span class="muted">(${ps.length})</span></summary><div class="chips">${ps.map((p) => `<span class="chip">${esc(p.name)} <span class="muted">${esc(p.team)}</span></span>`).join("")}</div></details>`;
+        }).join("");
+      box.innerHTML = html;
     };
     sel.addEventListener("change", () => show(sel.value));
-    if (pre && d.teams[pre]) { sel.value = pre; show(pre); }
+    const start = pre && d.teams[pre] ? pre : [...mine].find((f) => d.teams[f]);
+    if (start) { sel.value = start; show(start); }
   }
 
   /* ---------------- Player account (sign-in by email link) ---------------- */
@@ -473,6 +517,9 @@
   /* ---------------- My Teams ---------------- */
   async function myteams() {
     const box = $("#mine"), signin = $("#signin");
+    const jc = new URLSearchParams(location.search).get("join");
+    if (jc) { store.set("joincode", jc.toUpperCase()); history.replaceState(null, "", location.pathname); }
+    if (store.get("joincode") && !store.get("session")) $("#signin").insertAdjacentHTML("afterbegin", `<div class="alert info">You’ve been invited to a group. Sign in below and your teams join it automatically. Not registered yet? <a href="register.html">Register first</a>, then come back to this link.</div>`);
     // arriving from the emailed link: #login=TOKEN
     const m = location.hash.match(/login=([A-Za-z0-9]+)/);
     if (m) {
@@ -524,8 +571,97 @@
           <p>${t.ready && wk ? `<a class="btn btn-gold" href="lineup.html?f=${encodeURIComponent(t.fid)}">${t.saved ? "Edit lineup" : "Set lineup"}</a> ` : ""}
              ${t.fid ? `<a class="btn btn-outline" href="used.html?f=${encodeURIComponent(t.fid)}">Used players</a>` : ""}</p>
         </div>`).join("") : `<div class="alert info">No teams found for this email.</div>`}
-      <p><a class="btn btn-teal" href="live.html">Live scoring</a></p>`;
-    $("#out").addEventListener("click", async (e) => { e.preventDefault(); await api("logout"); store.set("session", null); store.set("myfids", null); location.reload(); });
+      <p><a class="btn btn-teal" href="live.html">Live scoring</a></p>
+      ${wk ? calendarHTML() : ""}`;
+    $("#out").addEventListener("click", async (e) => { e.preventDefault(); await api("logout"); store.set("session", null); store.set("myfids", null); store.set("mygroups", null); location.reload(); });
+    if (j.teams.length && !DEMO) groupsPanel(box, j.teams);
+  }
+
+  /* ---------------- Group leaderboards ---------------- */
+  // Private leaderboards (fantasy league, office, tailgate crew…). A team can be in any number of groups.
+  const inviteLink = (code) => `${location.origin}/myteams.html?join=${code}`;
+  async function groupsPanel(box, teams) {
+    const el = document.createElement("div");
+    el.className = "team-card groups";
+    const anchor = [...box.children].find((c) => c.querySelector && c.querySelector('a[href="live.html"]'));
+    box.insertBefore(el, anchor || null);
+    const pending = store.get("joincode");
+    let msg = "";
+    if (pending) {
+      store.set("joincode", null);
+      const r = await api("groupJoin", { code: pending });
+      msg = r.ok ? `<div class="alert ok">You joined <b>${esc(r.name)}</b> with all your teams. Untick any team you’d rather leave out.</div>` : `<div class="alert err">${esc(r.error)}</div>`;
+    }
+    const draw = (list, note = msg) => {
+      store.set("mygroups", JSON.stringify(list.map((g) => ({ code: g.code, name: g.name }))));
+      el.innerHTML = `<h3 style="margin-top:8px">Your groups</h3>
+        <p class="small muted">Private leaderboards for your fantasy league, office or tailgate crew. A team can be in as many groups as you like.</p>
+        ${note}
+        ${list.length ? list.map((g) => `
+          <div class="grp" data-code="${g.code}">
+            <div class="grp-head"><b>${esc(g.name)}</b> <span class="pill">${g.teams} team${g.teams === 1 ? "" : "s"}</span> <span class="small muted">Code <b>${g.code}</b></span></div>
+            <div class="grp-teams">${teams.map((t) => `<label class="check small"><input type="checkbox" value="${esc(t.key)}" ${g.keys.includes(t.key) ? "checked" : ""}> ${esc(t.name)}</label>`).join("")}</div>
+            <p class="grp-links small"><a href="standings.html?g=${g.code}">Standings</a> · <a href="live.html?g=${g.code}">Live</a> · <a href="#" class="grp-invite">Copy invite link</a></p>
+          </div>`).join("") : `<p class="small">You’re not in any groups yet.</p>`}
+        <form class="grp-form" id="gJoin"><input id="gCode" placeholder="Group code" maxlength="8" autocomplete="off"><button class="btn btn-outline" type="submit">Join</button></form>
+        <form class="grp-form" id="gNew"><input id="gName" placeholder="New group name, e.g. NPFFL" maxlength="40"><button class="btn btn-teal" type="submit">Start a group</button></form>`;
+      el.querySelectorAll(".grp input[type=checkbox]").forEach((cb) => cb.addEventListener("change", async () => {
+        const g = cb.closest(".grp"), keys = [...g.querySelectorAll("input:checked")].map((x) => x.value);
+        if (!keys.length && !confirm("Take all your teams out of this group? You’ll leave it.")) { cb.checked = true; return; }
+        const r = await api("groupSet", { code: g.dataset.code, keys });
+        r.ok ? draw(r.groups, "") : alert(r.error);
+      }));
+      el.querySelectorAll(".grp-invite").forEach((a) => a.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const g = a.closest(".grp"), name = g.querySelector("b").textContent, link = inviteLink(g.dataset.code);
+        const text = `Join my group “${name}” in The Playoff Challenge: ${link}`;
+        if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
+        try { await navigator.clipboard.writeText(text); a.textContent = "Copied!"; } catch (x) { prompt("Copy this invite:", text); }
+      }));
+      $("#gJoin", el).addEventListener("submit", async (e) => {
+        e.preventDefault(); const code = $("#gCode", el).value.trim(); if (!code) return;
+        const r = await api("groupJoin", { code });
+        r.ok ? draw(r.groups, `<div class="alert ok">You joined <b>${esc(r.name)}</b>.</div>`) : alert(r.error);
+      });
+      $("#gNew", el).addEventListener("submit", async (e) => {
+        e.preventDefault(); const name = $("#gName", el).value.trim();
+        const r = await api("groupCreate", { name });
+        r.ok ? draw(r.groups, `<div class="alert ok">Group started. Share code <b>${r.code}</b> or use “Copy invite link”.</div>`) : alert(r.error);
+      });
+    };
+    el.innerHTML = `<p class="muted small">Loading your groups…</p>`;
+    const r = await api("groups");
+    r.ok ? draw(r.groups) : (el.innerHTML = `<div class="alert err">${esc(r.error)}</div>`);
+  }
+  // Group chips for Standings and Live: "Everyone" + your groups (+ one from a shared ?g= link)
+  async function getGroup(code) {
+    const k = "grp_" + code;
+    try { const c = JSON.parse(sessionStorage.getItem(k) || "null"); if (c && Date.now() - c.t < 120000) return c.d; } catch (e) {}
+    const d = await getJSON(`${C.registerEndpoint}?action=group&code=${encodeURIComponent(code)}`);
+    try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+    return d;
+  }
+  async function groupBar(host, onPick) {
+    if (DEMO) return;
+    let mine = []; try { mine = JSON.parse(store.get("mygroups") || "[]"); } catch (e) {}
+    const url = (new URLSearchParams(location.search).get("g") || "").toUpperCase();
+    const list = [...mine];
+    if (url && !list.some((g) => g.code === url)) { const g = await getGroup(url).catch(() => null); if (g && g.ok) list.push({ code: url, name: g.name }); }
+    if (!list.length) return;
+    const bar = document.createElement("div");
+    bar.className = "chips grp-bar";
+    bar.innerHTML = [{ code: "", name: "Everyone" }, ...list].map((g) => `<button type="button" class="chip" data-g="${g.code}">${esc(g.name)}</button>`).join("");
+    host.parentElement.insertBefore(bar, host);
+    const pick = async (code) => {
+      bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.g === code));
+      if (!code) { onPick(null, ""); history.replaceState(null, "", location.pathname); return; }
+      const g = await getGroup(code).catch(() => null);
+      if (!g || !g.ok) { onPick(null, ""); return; }
+      history.replaceState(null, "", location.pathname + "?g=" + code);
+      onPick(new Set(g.teams.map((t) => t.fid).filter(Boolean)), g.name);
+    };
+    bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.g); });
+    pick(list.some((g) => g.code === url) ? url : "");
   }
 
   /* ---------------- Lineup builder ---------------- */
@@ -726,9 +862,18 @@
       </div>
       <p class="small muted center" style="margin-top:14px">${s.length} champions since ${esc(s[s.length - 1].season)}. The contest took a few seasons off between 2020 and 2025.</p>`;
   }
+  // Subscribed calendar of lock times: updates itself when the NFL sets kickoff times
+  function calendarHTML() {
+    const host = location.host || "theplayoffchallenge.com", feed = `${host}/api/calendar.ics`;
+    return `<div class="cal"><b>Add the lock times to your calendar</b>
+      <span class="small muted">Updates by itself when the NFL sets the playoff kickoff times, with alerts 3 hours and 30 minutes before each lock.</span>
+      <span class="cal-links"><a class="btn btn-outline" href="webcal://${feed}">iPhone / Mac</a>
+      <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent("webcal://" + feed)}" target="_blank" rel="noopener">Google</a>
+      <a class="btn btn-outline" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent("https://" + feed)}&name=${encodeURIComponent("Playoff Challenge lineup locks")}" target="_blank" rel="noopener">Outlook</a></span></div>`;
+  }
   function rules() {
     const f = (d) => new Date(d).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
-    const l = $("#locks"); if (l) l.innerHTML = C.weeks.map((w) => `<tr><td>${esc(w.round)}</td><td>${f(w.lock)}</td></tr>`).join("");
+    const l = $("#locks"); if (l) { l.innerHTML = C.weeks.map((w) => `<tr><td>${esc(w.round)}</td><td>${f(w.lock)}</td></tr>`).join(""); l.closest("table").insertAdjacentHTML("afterend", calendarHTML()); }
     payoutWidget($("#payouts"), lastYearN());
   }
 
@@ -746,12 +891,13 @@
     const st = await getJSON("data/standings.json").catch(() => ({ teams: [] }));
     const prior = {}; (st.teams || []).forEach((t) => (prior[t.fid] = (t.weekly || []).slice(0, idx).reduce((a, b) => a + (b || 0), 0)));
     const mine = new Set((store.get("myfids") || "").split(",").filter(Boolean));
-    let open = null, data = null;
+    let open = null, data = null, only = null;
+    groupBar(box, (set) => { only = set; draw(); });
     const left = (s) => (s <= 0 ? "Final" : s >= 3600 ? "Not started" : Math.ceil(s / 60) + " min left");
     function draw() {
       if (!data || !data.teams) return;
       const q = ($("#lq").value || "").toLowerCase();
-      const rows = data.teams.map((t) => ({ ...t, total: (prior[t.fid] || 0) + t.score }))
+      const rows = data.teams.filter((t) => !only || only.has(t.fid)).map((t) => ({ ...t, total: (prior[t.fid] || 0) + t.score }))
         .sort((a, b) => b.total - a.total);
       let r = 0, last = null;
       rows.forEach((t, i) => { if (t.total !== last) { r = i + 1; last = t.total; } t.rank = r; });

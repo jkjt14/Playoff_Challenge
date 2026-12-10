@@ -50,6 +50,9 @@ const SHEETS = {
   lineups: ['Submitted', 'Email', 'RegID', 'FID', 'Team', 'Week', 'Starters', 'Names', 'MFLResult'],
   sessions: ['Session', 'Email', 'Created', 'LastUsed'],
   pay: ['MsgID', 'Received', 'PayerName', 'PayerEmail', 'Amount', 'Entries', 'MatchedRegID', 'Status', 'Subject', 'Snippet'],
+  // Group leaderboards: a team (RegID#TeamNo) can be in any number of groups
+  groups: ['Code', 'Name', 'OwnerEmail', 'Created'],
+  gmembers: ['Code', 'TeamKey', 'Email', 'Added'],
 };
 
 /* ------------------------------------------------------------------ */
@@ -57,7 +60,7 @@ const SHEETS = {
 /* ------------------------------------------------------------------ */
 function sh_(name) {
   const ss = SpreadsheetApp.getActive();
-  const title = { reg: 'Registrations', teams: 'Teams', pay: 'Payments', help: 'HelpLog', free: 'FreeTickets', lineups: 'Lineups', sessions: 'Sessions' }[name];
+  const title = { reg: 'Registrations', teams: 'Teams', pay: 'Payments', help: 'HelpLog', free: 'FreeTickets', lineups: 'Lineups', sessions: 'Sessions', groups: 'Groups', gmembers: 'GroupMembers' }[name];
   let s = ss.getSheetByName(title);
   if (!s) {
     s = ss.insertSheet(title);
@@ -176,6 +179,7 @@ function sendRegEmail_(name, email, regId, teams, lsName) {
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'stats';
   if (action === 'config') return json_(publicConfig_());
+  if (action === 'group') return json_(groupPublic_(e.parameter.code));
   if (action !== 'stats') return json_({ ok: false });
   const cache = CacheService.getScriptCache();
   const hit = cache.get('stats');
@@ -633,6 +637,34 @@ const PLAYER_API = {
     sendReceipt_({ to: email, team: team.name, round: wk.round, lock: wk.lock, names, starters, when });
     return { ok: true, savedAt: new Date().toISOString(), team: team.name, round: wk.round };
   },
+  /* ---- Group leaderboards ---- */
+  groups(p) { return { ok: true, groups: myGroups_(sessionEmail_(p.session)) }; },
+  groupCreate(p) {
+    const email = sessionEmail_(p.session), base = baseEmail_(email);
+    const name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (name.length < 3) return { ok: false, error: 'Give your group a name (at least 3 letters).' };
+    return withLock_(() => {
+      if (rows_('groups').filter((g) => g.OwnerEmail === base).length >= 10) return { ok: false, error: 'You can start up to 10 groups.' };
+      const have = new Set(rows_('groups').map((g) => g.Code));
+      let code; do { code = groupCode_(); } while (have.has(code));
+      sh_('groups').appendRow([code, name, base, new Date()]);
+      setGroupTeams_(code, email, p.keys);
+      return { ok: true, code, groups: myGroups_(email) };
+    });
+  },
+  groupJoin(p) {
+    const email = sessionEmail_(p.session);
+    const code = String(p.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const g = rows_('groups').find((x) => x.Code === code);
+    if (!g) return { ok: false, error: 'No group has that code. Check it and try again.' };
+    return withLock_(() => { setGroupTeams_(code, email, p.keys, true); return { ok: true, code, name: g.Name, groups: myGroups_(email) }; });
+  },
+  groupSet(p) {                                // choose which of my teams are in a group (none = leave it)
+    const email = sessionEmail_(p.session);
+    const code = String(p.code || '').toUpperCase();
+    if (!rows_('groups').some((x) => x.Code === code)) return { ok: false, error: 'That group no longer exists.' };
+    return withLock_(() => { setGroupTeams_(code, email, p.keys || []); return { ok: true, groups: myGroups_(email) }; });
+  },
   logout(p) {
     CacheService.getScriptCache().remove('s_' + String(p.session || ''));
     const r = rows_('sessions').find((x) => x.Session === p.session);
@@ -653,6 +685,56 @@ function sessionEmail_(session) {
   return r.Email;
 }
 
+/* ---- Group leaderboard helpers ---- */
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function groupCode_() {                         // 6 characters, no look-alikes (0/O, 1/I/L)
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let c = ''; for (let i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+  return c;
+}
+/** Put exactly `keys` (team keys owned by this email) in the group; `addOnly` keeps teams already in */
+function setGroupTeams_(code, email, keys, addOnly) {
+  const base = baseEmail_(email);
+  const mine = myTeams_(email, null).map((t) => t.key);
+  const want = new Set((keys == null ? mine : keys).map(String).filter((k) => mine.includes(k)));
+  const rows = rows_('gmembers').filter((m) => m.Code === code && mine.includes(String(m.TeamKey)));
+  const have = new Set(rows.map((m) => String(m.TeamKey)));
+  if (!addOnly) rows.filter((m) => !want.has(String(m.TeamKey))).map((m) => m._row).sort((a, b) => b - a)
+    .forEach((r) => sh_('gmembers').deleteRow(r));
+  want.forEach((k) => { if (!have.has(k)) sh_('gmembers').appendRow([code, k, base, new Date()]); });
+  CacheService.getScriptCache().remove('grp_' + code);
+}
+function myGroups_(email) {
+  const mine = myTeams_(email, null).map((t) => t.key);
+  const members = rows_('gmembers');
+  const codes = [...new Set(members.filter((m) => mine.includes(String(m.TeamKey))).map((m) => m.Code))];
+  const base = baseEmail_(email);
+  return rows_('groups').filter((g) => codes.includes(g.Code) || g.OwnerEmail === base).map((g) => {
+    const inG = members.filter((m) => m.Code === g.Code);
+    return { code: g.Code, name: g.Name, owner: g.OwnerEmail === base,
+      teams: new Set(inG.map((m) => String(m.TeamKey))).size,
+      keys: inG.map((m) => String(m.TeamKey)).filter((k) => mine.includes(k)) };
+  });
+}
+/** Public: a group's name and its teams' MFL franchise ids (team names are public on Standings anyway) */
+function groupPublic_(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cache = CacheService.getScriptCache(), hit = cache.get('grp_' + code);
+  if (hit) return JSON.parse(hit);
+  const g = rows_('groups').find((x) => x.Code === code);
+  if (!g) return { ok: false, error: 'No group with that code.' };
+  const keys = new Set(rows_('gmembers').filter((m) => m.Code === code).map((m) => String(m.TeamKey)));
+  const teams = rows_('teams').filter((t) => keys.has(t.RegID + '#' + t.TeamNo))
+    .map((t) => ({ name: t.TeamName, fid: t.MFL_FID ? ('000' + t.MFL_FID).slice(-4) : '' }));
+  const out = { ok: true, code, name: g.Name, teams };
+  cache.put('grp_' + code, JSON.stringify(out), 120);
+  return out;
+}
+
 function myTeams_(email, wk) {
   const base = baseEmail_(email);
   const regs = {};
@@ -662,7 +744,7 @@ function myTeams_(email, wk) {
     .forEach((l) => (saved[String(l.FID)] = { starters: String(l.Starters).split(',').filter(String), at: l.Submitted }));
   return rows_('teams').filter((t) => regs[t.RegID]).sort((a, b) => a.TeamNo - b.TeamNo).map((t) => {
     const fid = t.MFL_FID ? ('000' + t.MFL_FID).slice(-4) : '';
-    return { regId: t.RegID, teamNo: t.TeamNo, name: t.TeamName, paid: t.Paid === true, fid, ready: t.Paid === true && !!fid,
+    return { regId: t.RegID, teamNo: t.TeamNo, key: t.RegID + '#' + t.TeamNo, name: t.TeamName, paid: t.Paid === true, fid, ready: t.Paid === true && !!fid,
       saved: fid && saved[fid] ? saved[fid] : null };
   });
 }

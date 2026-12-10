@@ -1,8 +1,9 @@
 // Cloudflare Worker entry: runs /api/* and serves everything else from the site/ folder.
 import { onRequestGet as pool } from "./functions/api/pool.js";
 import { onRequestGet as live } from "./functions/api/live.js";
+import { onRequestGet as calendar } from "./functions/api/calendar.js";
 
-const routes = { "/api/pool": pool, "/api/live": live };
+const routes = { "/api/pool": pool, "/api/live": live, "/api/calendar.ics": calendar };
 
 export default {
   async fetch(request, env, ctx) {
