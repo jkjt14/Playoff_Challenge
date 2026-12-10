@@ -110,11 +110,16 @@
       <table class="tbl"><thead><tr><th>Finish</th><th class="num">Share</th><th class="num">Prize</th></tr></thead><tbody>${out.join("")}</tbody></table>`;
   }
   const ENTRY_STEPS = Array.from({ length: 20 }, (_, i) => (i + 1) * 25);   // 25, 50, … 500
+  // past seasons' field sizes, newest first: [{ n: 39, year: "2025" }, …]
+  const pastFields = () => Object.entries(C.pastEntries || {}).map(([year, n]) => ({ year, n: +n })).filter((x) => x.n > 0).sort((a, b) => b.year - a.year);
+  const lastYearN = () => (pastFields()[0] || {}).n || 225;
+  const fieldLabel = (m) => { const ys = pastFields().filter((x) => x.n === m).map((x) => x.year); return ys.length ? `${m} (${ys.join(", ")})` : `${m}`; };
+  const fieldOptions = (extra = []) => [...new Set([...ENTRY_STEPS, ...pastFields().map((x) => x.n), ...extra].filter(Boolean))].sort((a, b) => a - b);
   const roundUp25 = (n) => Math.min(500, Math.max(25, Math.ceil(n / 25) * 25));
   function payoutWidget(el, start) {
     if (!el) return;
-    const marks = [...new Set([...ENTRY_STEPS, start, C.lastYearEntries].filter(Boolean))].sort((a, b) => a - b);
-    el.innerHTML = `<label for="pe" class="small">Show payouts for <select id="pe">${marks.map((m) => `<option value="${m}" ${m === start ? "selected" : ""}>${m}${m === C.lastYearEntries ? " (last year)" : ""}</option>`).join("")}</select> paid entries</label><div id="pt"></div>`;
+    const marks = fieldOptions([start]);
+    el.innerHTML = `<label for="pe" class="small">Show payouts for <select id="pe">${marks.map((m) => `<option value="${m}" ${m === start ? "selected" : ""}>${fieldLabel(m)}</option>`).join("")}</select> paid entries</label><div id="pt"></div>`;
     const draw = () => ($("#pt", el).innerHTML = payoutHTML(Number($("#pe", el).value)));
     $("#pe", el).addEventListener("change", draw); draw();
   }
@@ -204,8 +209,8 @@
       const next = C.weeklyPrizeTiers[i + 1];
       return `<tr><td>${t.min}${next ? "–" + (next.min - 1) : "+"}</td><td class="num">${money(t.prize)}</td></tr>`;
     }).join("");
-    payoutWidget($("#payouts"), C.lastYearEntries || 225);
-    prizeTeaser(C.lastYearEntries || 225);
+    payoutWidget($("#payouts"), lastYearN());
+    prizeTeaser(lastYearN());
     champTeaser();
     try {
       const s = await getStats();
@@ -239,11 +244,9 @@
   // "Win $X if N teams enter" — the visitor picks N (steps of 25); it stays in step with the full table
   function prizeTeaser(n) {
     const sel = $("#pz-n"); if (!sel) return;
-    const last = C.lastYearEntries;
-    if (n !== last) n = roundUp25(n);
+    if (!pastFields().some((x) => x.n === n)) n = roundUp25(n);
     if (!sel.options.length) {
-      const opts = [...new Set([...ENTRY_STEPS, last].filter(Boolean))].sort((a, b) => a - b);
-      sel.innerHTML = opts.map((m) => `<option value="${m}">${m}${m === last ? " (last year)" : ""}</option>`).join("");
+      sel.innerHTML = fieldOptions().map((m) => `<option value="${m}">${fieldLabel(m)}</option>`).join("");
       const show = (v) => { $("#pz-1st").textContent = money(payouts(v).rows[0]); };
       sel.addEventListener("change", () => {
         const v = +sel.value; show(v);
@@ -726,7 +729,7 @@
   function rules() {
     const f = (d) => new Date(d).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
     const l = $("#locks"); if (l) l.innerHTML = C.weeks.map((w) => `<tr><td>${esc(w.round)}</td><td>${f(w.lock)}</td></tr>`).join("");
-    payoutWidget($("#payouts"), C.lastYearEntries || 225);
+    payoutWidget($("#payouts"), lastYearN());
   }
 
   /* ---------------- Live scoring ---------------- */
