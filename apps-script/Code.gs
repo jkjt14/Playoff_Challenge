@@ -371,9 +371,10 @@ function mcUpsert_(email, name, tags) {
     const auth = { Authorization: 'Basic ' + Utilities.base64Encode('x:' + key) };
     const [first, ...rest] = String(name || '').trim().split(/\s+/);
     // skip_merge_validation: the audience has other required fields (from past years) we don't collect
+    const extra = mcTeamFields_(email, key, list, dc, auth);     // this season's team names + team count
     const put = (withNames) => UrlFetchApp.fetch(base + '?skip_merge_validation=true', { method: 'put', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
       payload: JSON.stringify(Object.assign({ email_address: String(email).trim(), status_if_new: 'subscribed' },
-        withNames ? { merge_fields: { FNAME: first || '', LNAME: rest.join(' ') } } : {})) });
+        withNames ? { merge_fields: Object.assign({ FNAME: first || '', LNAME: rest.join(' ') }, extra) } : (Object.keys(extra).length ? { merge_fields: extra } : {}))) });
     let r1 = put(true);
     if (r1.getResponseCode() === 400 && /merge field/i.test(r1.getContentText())) r1 = put(false);   // audience lacks FNAME/LNAME: add without names
     const r2 = UrlFetchApp.fetch(base + '/tags', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
@@ -393,6 +394,45 @@ function mcUpsert_(email, name, tags) {
     P.setProperty('MC_LAST_ERROR', new Date().toISOString() + ' ' + email + ' → ' + err);
     return { ok: false, error: String(err) };
   }
+}
+
+/**
+ * Mailchimp fields for a player's teams this season. Uses the audience's existing fields by name
+ * ("Team Name", "Second Team Name - Optional") and creates "Third Team Name" and "<season> Teams" if missing.
+ */
+function mcTeamFields_(email, key, list, dc, auth) {
+  try {
+    const base = baseEmail_(email);
+    const regIds = rows_('reg').filter((r) => r.BaseEmail === base && r.Status !== 'Removed').map((r) => r.RegID);
+    if (!regIds.length) return {};
+    const names = rows_('teams').filter((t) => regIds.indexOf(t.RegID) >= 0).sort((a, b) => a.RegID === b.RegID ? a.TeamNo - b.TeamNo : 0).map((t) => String(t.TeamName));
+    const map = mcMergeMap_(list, dc, auth);
+    const out = {};
+    [map.team1, map.team2, map.team3].forEach((tag, i) => { if (tag) out[tag] = names[i] || ''; });
+    if (map.count) out[map.count] = names.length;
+    return out;
+  } catch (e) { console.warn('mcTeamFields_', e); return {}; }
+}
+function mcMergeMap_(list, dc, auth) {
+  const cache = CacheService.getScriptCache(), hit = cache.get('mcmerge_' + list);
+  if (hit) return JSON.parse(hit);
+  const url = 'https://' + dc + '.api.mailchimp.com/3.0/lists/' + list + '/merge-fields';
+  const get = () => (JSON.parse(UrlFetchApp.fetch(url + '?count=100&fields=merge_fields.tag,merge_fields.name', { headers: auth, muteHttpExceptions: true }).getContentText()).merge_fields || []);
+  let fields = get();
+  const find = (re) => (fields.find((f) => re.test(String(f.name).trim())) || {}).tag || '';
+  const make = (name, type) => {
+    const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+      payload: JSON.stringify({ name: name, type: type, required: false, public: false }) });
+    return r.getResponseCode() < 300 ? JSON.parse(r.getContentText()).tag : '';
+  };
+  const map = {
+    team1: find(/^team name$/i),
+    team2: find(/^second team name/i),
+    team3: find(/^third team name/i) || make('Third Team Name', 'text'),
+    count: find(new RegExp('^' + CFG.season + ' teams$', 'i')) || make(CFG.season + ' Teams', 'number'),
+  };
+  cache.put('mcmerge_' + list, JSON.stringify(map), 21600);
+  return map;
 }
 
 /**
