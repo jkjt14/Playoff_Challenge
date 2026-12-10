@@ -267,7 +267,7 @@
       const s = (await getJSON("data/champions.json")).seasons || [];
       if (!s.length) return;
       $("#ct-art").innerHTML = bannerSVG(s[0], 0, s);
-      $("#ct-name").textContent = s[0].team;
+      $("#ct-name").textContent = champName(s[0]);
       $("#ct-sub").textContent = `${s[0].season} champion · ${s.length} banners since ${s[s.length - 1].season}. Will your team hang the next one?`;
       box.hidden = false;
     } catch (e) {}
@@ -824,6 +824,7 @@
     { bg: "#1d4a2c", bg2: "#11301c", acc: "#ffd766", ink: "#ffffff" },   // forest / pale gold
     { bg: "#8a4b12", bg2: "#5c300a", acc: "#fff1c9", ink: "#ffffff" },   // bronze / cream
   ];
+  const champName = (c) => (Array.isArray(c.teams) && c.teams.length ? c.teams.join(" & ") : c.team);
   function nameLines(name) {
     const words = String(name).trim().split(/\s+/);
     if (words.length === 1 || name.length <= 11) return [name];
@@ -837,17 +838,19 @@
   function bannerSVG(c, i, all) {
     const t = BANNER_THEMES[(all.length - 1 - i) % BANNER_THEMES.length];   // oldest season keeps its colours as new ones are added
     const id = "bn" + esc(c.season) + "_" + i;
-    const lines = nameLines(c.team).map((l) => l.toUpperCase());
+    // co-champions: "teams": ["A", "B"] — both names on one banner, one line each
+    const co = Array.isArray(c.teams) && c.teams.length > 1;
+    const lines = (co ? c.teams.slice(0, 3) : nameLines(c.team)).map((l) => String(l).toUpperCase());
     const longest = Math.max(...lines.map((l) => l.length));
-    const fs = Math.max(15, Math.min(lines.length === 1 ? 28 : 24, 136 / (longest * 0.66)));
-    const y0 = lines.length === 1 ? 238 : 232;
+    const fs = Math.max(13, Math.min(lines.length === 1 ? 28 : lines.length === 2 ? 24 : 18, 136 / (longest * 0.66)));
+    const y0 = lines.length === 1 ? 238 : lines.length === 2 ? 232 : 226;
     const trophy = `<g transform="translate(100 96)" fill="${t.acc}">
         <path d="M-22 -30 H22 V-14 C22 6 12 18 0 20 C-12 18 -22 6 -22 -14 Z"/>
         <path d="M-22 -24 C-38 -24 -38 0 -18 4" fill="none" stroke="${t.acc}" stroke-width="5" stroke-linecap="round"/>
         <path d="M22 -24 C38 -24 38 0 18 4" fill="none" stroke="${t.acc}" stroke-width="5" stroke-linecap="round"/>
         <rect x="-4" y="19" width="8" height="10"/><rect x="-16" y="29" width="32" height="7" rx="2"/>
         <path d="M0 -22 l3 6.5 7 .8 -5.2 4.8 1.4 7 -6.2 -3.5 -6.2 3.5 1.4 -7 -5.2 -4.8 7 -.8z" fill="${t.bg}"/></g>`;
-    return `<svg class="banner-svg" viewBox="0 0 200 340" role="img" aria-label="${esc(c.season)} champion banner: ${esc(c.team)}">
+    return `<svg class="banner-svg" viewBox="0 0 200 340" role="img" aria-label="${esc(c.season)} champion banner: ${esc(champName(c))}">
       <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient>
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
       <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="url(#${id}g)"/>
@@ -857,7 +860,7 @@
       <text x="100" y="44" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="11" letter-spacing="2" font-weight="600" textLength="138" lengthAdjust="spacingAndGlyphs">THE PLAYOFF CHALLENGE</text>
       ${trophy}
       <text x="100" y="172" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700" letter-spacing="1">${esc(c.season)}</text>
-      <text x="100" y="193" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="14" letter-spacing="5" font-weight="600">CHAMPION</text>
+      <text x="100" y="193" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="${co ? 12 : 14}" letter-spacing="${co ? 3 : 5}" font-weight="600">${co ? "CO-CHAMPIONS" : "CHAMPION"}</text>
       <line x1="56" y1="203" x2="144" y2="203" stroke="${t.acc}" stroke-width="1.5" opacity=".7"/>
       ${lines.map((l, k) => `<text x="100" y="${y0 + k * (fs + 4)}" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" letter-spacing=".5"${l.length * fs * 0.62 > 138 ? ' textLength="138" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(l)}</text>`).join("")}
       <g fill="${t.acc}" transform="translate(100 282)">${[-18, 0, 18].map((x) => `<path transform="translate(${x} 0) scale(.9)" d="M0 -7 l2.1 4.6 5 .6 -3.7 3.4 1 5 -4.4 -2.5 -4.4 2.5 1 -5 -3.7 -3.4 5 -.6z"/>`).join("")}</g>
@@ -881,7 +884,7 @@
     box.innerHTML = `
       <div class="rafters">
         ${next ? `<figure class="banner banner-next"><a href="register.html">${nextBannerSVG(next)}</a><figcaption>Enter for ${next}</figcaption></figure>` : ""}
-        ${s.map((c, i) => `<figure class="banner">${bannerSVG(c, i, s)}<figcaption><b>${esc(c.team)}</b>${c.owner ? ` · ${esc(c.owner)}` : ""}${c.points ? `<br>${esc(c.points)} pts` : ""}</figcaption></figure>`).join("")}
+        ${s.map((c, i) => `<figure class="banner">${bannerSVG(c, i, s)}<figcaption><b>${esc(champName(c))}</b>${c.owner ? ` · ${esc(c.owner)}` : ""}${c.points ? `<br>${esc(c.points)} pts` : ""}</figcaption></figure>`).join("")}
       </div>
       <p class="small muted center" style="margin-top:14px">${s.length} champions since ${esc(s[s.length - 1].season)}. The contest took a few seasons off between 2020 and 2025.</p>`;
   }
