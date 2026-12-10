@@ -884,7 +884,7 @@
     box.innerHTML = `
       <div class="rafters">
         ${next ? `<figure class="banner banner-next"><a href="register.html">${nextBannerSVG(next)}</a><figcaption>Enter for ${next}</figcaption></figure>` : ""}
-        ${s.map((c, i) => `<figure class="banner">${bannerSVG(c, i, s)}<figcaption><b>${esc(champName(c))}</b>${c.owner ? ` · ${esc(c.owner)}` : ""}${c.points ? `<br>${esc(c.points)} pts` : ""}</figcaption></figure>`).join("")}
+        ${s.map((c, i) => `<figure class="banner">${bannerSVG(c, i, s)}<figcaption><b>${esc(champName(c))}</b>${c.owner ? ` · ${esc(c.owner)}` : ""}${c.points ? `<br>${esc(c.points)} pts` : ""}${c.entries ? ` · ${esc(c.entries)} teams${c.note ? ` (${esc(c.note.toLowerCase())})` : ""}` : ""}</figcaption></figure>`).join("")}
       </div>
       <p class="small muted center" style="margin-top:14px">${s.length} champions since ${esc(s[s.length - 1].season)}. The contest took a few seasons off between 2020 and 2025.</p>`;
   }

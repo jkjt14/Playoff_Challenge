@@ -3,31 +3,46 @@
   "seasons": [
     {
       "season": "2025",
-      "team": "Freaks 1"
+      "team": "Freaks 1",
+      "points": "467.96",
+      "entries": 39
     },
     {
       "season": "2020",
-      "team": "Taint Toucher"
+      "team": "Taint Toucher",
+      "points": "490.44",
+      "entries": 29,
+      "note": "Invite-only"
     },
     {
       "season": "2019",
-      "team": "NoMercy"
+      "team": "NoMercy",
+      "points": "523.70",
+      "entries": 256
     },
     {
       "season": "2018",
-      "team": "Gsgators"
+      "team": "Gsgators",
+      "points": "414.675",
+      "entries": 230
     },
     {
       "season": "2017",
-      "team": "Scruf1118"
+      "team": "Scruf1118",
+      "points": "511.75",
+      "entries": 115
     },
     {
       "season": "2016",
-      "team": "Sauceyone"
+      "team": "Sauceyone",
+      "points": "509.95",
+      "entries": 81
     },
     {
       "season": "2015",
-      "team": "Freaks"
+      "team": "Freaks",
+      "points": "433.575",
+      "entries": 115
     }
   ]
 }

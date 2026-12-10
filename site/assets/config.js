@@ -9,7 +9,7 @@ window.TPC = {
   contactEmail: "play@theplayoffchallenge.com",
   // Paid entries in past seasons. Each one shows in the prize picker labelled with its year;
   // the most recent season is the starting value until this year passes showCountsAt.
-  pastEntries: { 2025: 39 },
+  pastEntries: { 2025: 39, 2020: 29, 2019: 256, 2018: 230, 2017: 115, 2016: 81, 2015: 115 },
   showCountsAt: 10,             // hide live entry count / pool until this many paid entries
 
   // Paste your LeagueSafe league join link here once the league is created.
