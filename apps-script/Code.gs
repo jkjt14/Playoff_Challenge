@@ -325,9 +325,12 @@ function applyPayment_(reg, p) {
   reg.PaidEntries = paidNow;
   sendMail_({
     to: reg.Email, name: 'The Playoff Challenge',
-    subject: 'Payment received — you’re in!',
+    subject: paidNow < Number(reg.Entries) ? 'Payment received — ' + paidNow + ' of ' + reg.Entries + ' entries paid' : 'Payment received — you’re in!',
     body: 'Hi ' + String(reg.Name).split(' ')[0] + ',\n\nWe matched your LeagueSafe payment. ' + paidNow + ' of ' + reg.Entries +
       ' entr' + (reg.Entries == 1 ? 'y is' : 'ies are') + ' paid.\n\n' +
+      (paidNow < Number(reg.Entries) ? 'Still to pay: ' + (Number(reg.Entries) - paidNow) + ' more entr' + (Number(reg.Entries) - paidNow === 1 ? 'y' : 'ies') +
+        ' ($' + CFG.fee * (Number(reg.Entries) - paidNow) + ' plus LeagueSafe’s fee). Pay on LeagueSafe with the same name and your other team' +
+        (Number(reg.Entries) - paidNow === 1 ? '' : 's') + ' will be marked paid automatically: ' + (P.getProperty('LEAGUESAFE_URL') || 'https://www.leaguesafe.com/join/4490004') + '\n\n' : '') +
       (openDrawing_() && new Date(p.Received) <= new Date(openDrawing_().deadline)
         ? 'You have ' + paidNow + ' ticket(s) in the ' + openDrawing_().name + ' Drawing for a free entry.\n\n' : '') +
       'Know someone new who’d play? Send them your link — every new player who pays earns you a bonus drawing ticket:\n' + CFG.siteUrl + '/register.html?ref=' + reg.RegID + '\n\n' +
