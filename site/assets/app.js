@@ -621,8 +621,8 @@
     const id = "bn" + esc(c.season) + "_" + i;
     const lines = nameLines(c.team).map((l) => l.toUpperCase());
     const longest = Math.max(...lines.map((l) => l.length));
-    const fs = Math.max(15, Math.min(28, 136 / (longest * 0.66)));
-    const y0 = lines.length === 1 ? 238 : 226;
+    const fs = Math.max(15, Math.min(lines.length === 1 ? 28 : 24, 136 / (longest * 0.66)));
+    const y0 = lines.length === 1 ? 238 : 232;
     const trophy = `<g transform="translate(100 96)" fill="${t.acc}">
         <path d="M-22 -30 H22 V-14 C22 6 12 18 0 20 C-12 18 -22 6 -22 -14 Z"/>
         <path d="M-22 -24 C-38 -24 -38 0 -18 4" fill="none" stroke="${t.acc}" stroke-width="5" stroke-linecap="round"/>
