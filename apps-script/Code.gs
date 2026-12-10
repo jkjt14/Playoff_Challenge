@@ -964,8 +964,10 @@ function remindLineups() {
   });
   const lockTxt = Utilities.formatDate(new Date(wk.lock), 'America/New_York', "EEEE 'at' h:mm a 'ET'");
   let n = 0;
+  const testWeek = /^test/i.test(String(wk.round || ''));       // practice weeks: only the commissioner gets reminders
   Object.keys(byEmail).forEach((em) => {
     const x = byEmail[em];
+    if (testWeek && baseEmail_(em) !== baseEmail_(CFG.admin) && baseEmail_(em) !== 'jkjt14@gmail.com') return;
     sendMail_({
       to: em, name: 'The Playoff Challenge',
       subject: '⏰ 3 hours left: ' + 'no ' + wk.round + ' lineup yet for ' + (x.teams.length === 1 ? x.teams[0] : x.teams.length + ' of your teams'),
