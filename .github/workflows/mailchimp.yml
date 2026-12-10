@@ -1,0 +1,36 @@
+name: Mailchimp drafts
+
+# Press "Run workflow" in GitHub (Actions tab → Mailchimp drafts) to save branded emails
+# to Mailchimp as DRAFTS. Nothing is ever sent from here: review in Mailchimp and press Send.
+on:
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: "Which email"
+        type: choice
+        default: all-launch
+        options: [all-launch, launch-2025, launch-lapsed, newyear, lapsed-low, last-call, recap]
+      test_email:
+        description: "Also send a test copy to (optional)"
+        required: false
+        default: ""
+
+concurrency:
+  group: mailchimp
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Save draft(s) to Mailchimp
+        env:
+          MAILCHIMP_KEY: ${{ secrets.MAILCHIMP_KEY }}
+          MAILCHIMP_LIST: ${{ secrets.MAILCHIMP_LIST }}
+        run: |
+          args="--push ${{ inputs.campaign }}"
+          if [ -n "${{ inputs.test_email }}" ]; then args="$args --test ${{ inputs.test_email }}"; fi
+          python scripts/emails.py $args
