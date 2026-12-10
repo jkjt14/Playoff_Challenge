@@ -19,12 +19,17 @@
     const big = mode !== "small" && mode !== "none";
     const top = document.createElement("div");
     top.innerHTML = `
-      <header class="hero ${big ? "" : "hero-small"}" ${mode === "none" ? "hidden" : ""}>
+      <header class="hero ${big ? "hero-big" : "hero-small"}" ${mode === "none" ? "hidden" : ""}>
         <div class="snow" aria-hidden="true"></div>
-        <h1><a href="index.html">The Playoff Challenge</a></h1>
-        <p class="tag">Use him once. Choose wisely.</p>
-        ${big ? `<p class="sub">One-and-done NFL playoff fantasy. A new lineup every round, Wild Card to Super Bowl.</p>
-        <p class="hero-btns"><a class="btn btn-gold" href="register.html">REGISTER · $${C.entryFee}</a><a class="btn btn-ghost" href="#how">How it works</a></p>` : ""}
+        <div class="hero-in">
+          <div class="hero-text">
+            <h1><a href="index.html">The Playoff Challenge</a></h1>
+            <p class="tag">Use him once. Choose wisely.</p>
+            ${big ? `<p class="sub">One-and-done NFL playoff fantasy. A new lineup every round, Wild Card to Super Bowl.</p>
+            <p class="hero-btns"><a class="btn btn-gold" href="register.html">REGISTER · $${C.entryFee}</a><a class="btn btn-ghost" href="#how">How it works</a></p>` : ""}
+          </div>
+          <a class="hero-banner" href="${big ? "register.html" : "champions.html"}" aria-label="${C.season} champion: your team? ${big ? "Register" : "Hall of Champions"}">${bannerSVG({ season: C.season, team: "Your team?" }, 0, [0])}</a>
+        </div>
       </header>
       <nav class="top" aria-label="Main"><div class="wrap">
         ${PAGES.map(([h, t]) => `<a href="${h}" class="${h === page ? "active" : ""} ${PRIMARY.has(h) || h === page ? "" : "sec"}">${t}</a>`).join("")}
