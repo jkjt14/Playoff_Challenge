@@ -370,8 +370,12 @@ function mcUpsert_(email, name, tags) {
     const base = 'https://' + dc + '.api.mailchimp.com/3.0/lists/' + list + '/members/' + hash;
     const auth = { Authorization: 'Basic ' + Utilities.base64Encode('x:' + key) };
     const [first, ...rest] = String(name || '').trim().split(/\s+/);
-    const r1 = UrlFetchApp.fetch(base, { method: 'put', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
-      payload: JSON.stringify({ email_address: String(email).trim(), status_if_new: 'subscribed', merge_fields: { FNAME: first || '', LNAME: rest.join(' ') } }) });
+    // skip_merge_validation: the audience has other required fields (from past years) we don't collect
+    const put = (withNames) => UrlFetchApp.fetch(base + '?skip_merge_validation=true', { method: 'put', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
+      payload: JSON.stringify(Object.assign({ email_address: String(email).trim(), status_if_new: 'subscribed' },
+        withNames ? { merge_fields: { FNAME: first || '', LNAME: rest.join(' ') } } : {})) });
+    let r1 = put(true);
+    if (r1.getResponseCode() === 400 && /merge field/i.test(r1.getContentText())) r1 = put(false);   // audience lacks FNAME/LNAME: add without names
     const r2 = UrlFetchApp.fetch(base + '/tags', { method: 'post', contentType: 'application/json', headers: auth, muteHttpExceptions: true,
       payload: JSON.stringify({ tags: tags.map((t) => ({ name: t, status: 'active' })) }) });
     const bad = [r1, r2].find((r) => r.getResponseCode() >= 300);
