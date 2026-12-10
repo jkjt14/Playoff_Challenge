@@ -20,7 +20,7 @@ export async function playerMap(env) {
   const m = {};
   for (const p of asList(d.players && d.players.player)) {
     const [last, first] = (p.name || "").split(", ");
-    const pos = ["Def", "DEF", "TMDL"].includes(p.position) ? "Def" : p.position;
+    const pos = p.position === "DEF" ? "Def" : p.position;   // team defense is "Def" (IDs 05xx); "TMDL" (02xx) is a different unit MFL rejects here
     m[p.id] = { id: p.id, name: first ? `${first} ${last}` : last, pos, team: p.team };
   }
   return m;

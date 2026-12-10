@@ -611,7 +611,7 @@ const PLAYER_API = {
     if (!team.ready) return { ok: false, error: 'This team isn’t set up on MFL yet — check back shortly.' };
     const starters = (p.starters || []).map(String).filter((x) => /^\d{4,5}$/.test(x));
     if (new Set(starters).size !== starters.length) return { ok: false, error: 'A player is in your lineup twice.' };
-    if (starters.length > 9) return { ok: false, error: 'Too many players — 9 at most.' };
+    if (starters.length !== 9) return { ok: false, error: 'MyFantasyLeague only accepts a full lineup of 9 players (you sent ' + starters.length + ').' };
     const bad = checkLineup_(team.fid, wk, starters);
     if (bad) return { ok: false, error: bad };
     if (new Date() >= new Date(wk.lock)) return { ok: false, error: 'Lineups locked at kickoff.' };   // re-check right before sending
@@ -697,7 +697,8 @@ function mflImportLineup_(fid, week, starters) {
   let t = r.getContentText();
   if (/login|not.*(authorized|logged)|cookie/i.test(t) && !/<status>\s*OK/i.test(t)) { r = send(mflCookie_(true)); t = r.getContentText(); }
   if (r.getResponseCode() === 200 && /<status>\s*OK\s*<\/status>|"status"\s*:\s*"OK"/i.test(t)) return { ok: true };
-  const err = (t.match(/<error[^>]*>([\s\S]*?)<\/error>/i) || [])[1] || t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const raw = (t.match(/<error[^>]*>([\s\S]*?)<\/error>/i) || [])[1] || t;
+  const err = raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/<br\s*\/?>/gi, '; ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
   return { ok: false, error: err || ('HTTP ' + r.getResponseCode()) };
 }
 
@@ -771,7 +772,7 @@ function playerInfo_(ids) {
   const d = mflExport_('players', { PLAYERS: ids.slice().sort().join(',') }, 21600);
   const out = {};
   list_(d && d.players && d.players.player).forEach((p) => {
-    const pos = ['Def', 'DEF', 'TMDL'].indexOf(p.position) >= 0 ? 'Def' : p.position;
+    const pos = p.position === 'DEF' ? 'Def' : p.position;   // not TMDL: that's a different unit
     const nm = String(p.name || '').split(', ');
     out[p.id] = { name: nm.length > 1 ? nm[1] + ' ' + nm[0] : nm[0], pos, team: p.team };
   });
@@ -1093,7 +1094,8 @@ function mflImport_(payload) {
   let r = send(mflCookie_(false)), t = r.getContentText();
   if (!/<status>\s*OK/i.test(t)) { r = send(mflCookie_(true)); t = r.getContentText(); }
   if (r.getResponseCode() === 200 && /<status>\s*OK\s*<\/status>|"status"\s*:\s*"OK"/i.test(t)) return { ok: true };
-  const err = (t.match(/<error[^>]*>([\s\S]*?)<\/error>/i) || [])[1] || t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const raw = (t.match(/<error[^>]*>([\s\S]*?)<\/error>/i) || [])[1] || t;
+  const err = raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/<br\s*\/?>/gi, '; ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
   return { ok: false, error: err || ('HTTP ' + r.getResponseCode()) };
 }
 function xmlEsc_(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
