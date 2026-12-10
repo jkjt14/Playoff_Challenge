@@ -21,8 +21,8 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0c1a22">
-<link rel="stylesheet" href="assets/style.css?v=20261210q">
-<script src="assets/config.js?v=20261210q"></script><script src="assets/app.js?v=20261210q" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261210r">
+<script src="assets/config.js?v=20261210r"></script><script src="assets/app.js?v=20261210r" defer></script>
 </head>
 <body data-page="register.html" data-hero="small">
 <main>
@@ -54,6 +54,18 @@
       <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option disabled>HI (not available)</option><option disabled>ID (not available)</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option disabled>MT (not available)</option><option>NE</option><option disabled>NV (not available)</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option disabled>WA (not available)</option><option>WV</option><option>WI</option><option>WY</option><option>Outside US</option>
     </select>
     <div class="hint" id="stateNote">Not open to residents of Hawaii, Idaho, Montana, Nevada or Washington, where paid fantasy contests aren’t permitted.</div>
+
+    <label for="heard">How did you hear about the contest?</label>
+    <select id="heard">
+      <option value="">Choose…</option>
+      <option value="leaguesafe">LeagueSafe league listing</option>
+      <option value="email">Email from the commissioner</option>
+      <option value="played">I’ve played before</option>
+      <option value="friend">A friend or my league</option>
+      <option value="social">Social media / forum</option>
+      <option value="search">Web search</option>
+      <option value="other">Other</option>
+    </select>
 
     <label for="referrer">Who referred you? <span class="muted small">(optional — their email)</span></label>
     <input id="referrer" maxlength="80" placeholder="friend@example.com" autocomplete="off">

@@ -302,7 +302,12 @@
     if (clean(qs.get("e"))) $("#email").value = clean(qs.get("e")).trim().toLowerCase();
     const c = +qs.get("c");
     if (c >= 1 && c <= C.maxEntriesPerPerson) countSel.value = String(c);
-    const src = (qs.get("src") || "").slice(0, 30);
+    // where they came from: a link's ?src= (kept across pages) wins, otherwise their answer to "How did you hear"
+    let srcParam = (qs.get("src") || "").slice(0, 30);
+    try { if (srcParam) localStorage.setItem("tpc_src", srcParam); else srcParam = localStorage.getItem("tpc_src") || ""; } catch (e) {}
+    const SRC_ALIAS = { ls: "leaguesafe", leaguesafe: "leaguesafe", mc: "email", mailchimp: "email" };
+    if (SRC_ALIAS[srcParam.toLowerCase()] && $("#heard")) $("#heard").value = SRC_ALIAS[srcParam.toLowerCase()];
+    const src = { get value() { const h = $("#heard") ? $("#heard").value : ""; return (srcParam && !SRC_ALIAS[srcParam.toLowerCase()] ? srcParam : h || srcParam).slice(0, 30); } };
     try {
       const ref = clean(qs.get("ref") || "");
       if (ref) localStorage.setItem("tpc_ref", ref.slice(0, 80));
@@ -324,7 +329,7 @@
         name: $("#name").value.trim(), email: $("#email").value.trim().toLowerCase(),
         payEmail: $("#email").value.trim().toLowerCase(), lsName: $("#lsName").value.trim(),
         entries: teamList.length, teams: teamList, referrer: $("#referrer").value.trim(),
-        state: $("#state").value, src, ts: new Date().toISOString(), hp: $("#website").value,
+        state: $("#state").value, src: src.value, ts: new Date().toISOString(), hp: $("#website").value,
       };
       const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Saving your entries… (a few seconds)";
       try {
@@ -965,6 +970,7 @@
   }
   document.addEventListener("DOMContentLoaded", async () => {
     chrome();                                   // header, menu and footer draw instantly
+    try { const sp = new URLSearchParams(location.search).get("src"); if (sp) localStorage.setItem("tpc_src", sp.slice(0, 30)); } catch (e) {}
     document.querySelectorAll("[data-leaguesafe]").forEach((a) => (a.href = C.leagueSafeUrl));
     document.querySelectorAll("[data-fee]").forEach((e) => (e.textContent = money(C.entryFee)));
     const page = document.body.dataset.page;
