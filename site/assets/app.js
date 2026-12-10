@@ -531,7 +531,8 @@
       const ids = lineup.map((s) => s.id).filter(Boolean);
       const msg = $("#saveMsg");
       const empty = lineup.filter((s) => !s.id).map((s) => s.slot.label || s.slot.pos || s.slot);
-      if (empty.length) { msg.innerHTML = `<div class="alert err">MyFantasyLeague only accepts a <b>full lineup of 9</b>. Still empty: <b>${esc(empty.join(", "))}</b>.</div>`; return; }
+      if (!ids.length) { msg.innerHTML = `<div class="alert err">Pick at least one player.</div>`; return; }
+      if (empty.length && !confirm(`Save with ${empty.length} empty spot${empty.length > 1 ? "s" : ""} (${empty.join(", ")})? Empty spots score 0. You can fill them any time before the lock.`)) return;
       if (new Date() >= lockAt) { msg.innerHTML = `<div class="alert err">Lineups are locked.</div>`; return; }
       const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Sending to MyFantasyLeague…";
       const j = await api("lineup", { fid, week: wk.mflWeek, starters: ids, names: ids.map((id) => byId[id].name + " (" + byId[id].pos + ", " + byId[id].team + ")") });

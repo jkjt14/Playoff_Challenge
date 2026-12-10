@@ -611,7 +611,8 @@ const PLAYER_API = {
     if (!team.ready) return { ok: false, error: 'This team isn’t set up on MFL yet — check back shortly.' };
     const starters = (p.starters || []).map(String).filter((x) => /^\d{4,5}$/.test(x));
     if (new Set(starters).size !== starters.length) return { ok: false, error: 'A player is in your lineup twice.' };
-    if (starters.length !== 9) return { ok: false, error: 'MyFantasyLeague only accepts a full lineup of 9 players (you sent ' + starters.length + ').' };
+    if (!starters.length) return { ok: false, error: 'Pick at least one player.' };
+    if (starters.length > 9) return { ok: false, error: 'Too many players — 9 at most.' };   // partial lineups are fine
     const bad = checkLineup_(team.fid, wk, starters);
     if (bad) return { ok: false, error: bad };
     if (new Date() >= new Date(wk.lock)) return { ok: false, error: 'Lineups locked at kickoff.' };   // re-check right before sending
