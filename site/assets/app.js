@@ -22,7 +22,7 @@
       <header class="hero ${big ? "" : "hero-small"}" ${mode === "none" ? "hidden" : ""}>
         <div class="snow" aria-hidden="true"></div>
         <h1><a href="index.html">The Playoff Challenge</a></h1>
-        <p class="tag">Survive the Storm. Claim the Title.</p>
+        <p class="tag">Use him once. Choose wisely.</p>
         ${big ? `<p class="sub">One-and-done NFL playoff fantasy. New lineup every round — use each player once.</p>
         <p class="hero-btns"><a class="btn btn-gold" href="register.html">REGISTER · $${C.entryFee}</a><a class="btn btn-ghost" href="#how">How it works</a></p>` : ""}
       </header>
