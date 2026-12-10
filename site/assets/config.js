@@ -14,6 +14,8 @@ window.TPC = {
 
   // Paste your LeagueSafe league join link here once the league is created.
   // Players always pay on leaguesafe.com — never on this site.
+  // Paid fantasy contests aren't allowed (or need a state licence) here, so registration is closed to residents.
+  blockedStates: ["HI", "ID", "MT", "NV", "WA"],
   leagueSafeUrl: "https://www.leaguesafe.com/join/4490004",
 
   // Google Apps Script web app URL (see apps-script/README in the repo).

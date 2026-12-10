@@ -16,6 +16,8 @@
  */
 
 const P = PropertiesService.getScriptProperties();
+// States where paid fantasy contests aren't permitted (or need a licence). Keep in step with site/assets/config.js.
+const BLOCKED_STATES = ['HI', 'ID', 'MT', 'NV', 'WA'];
 const CFG = {
   season: Number(P.getProperty('SEASON') || 2026),
   fee: Number(P.getProperty('ENTRY_FEE') || 25),
@@ -119,6 +121,8 @@ function doPost(e) {
     const teams = (p.teams || []).map((t) => ({ name: String(t.name || '').trim().slice(0, 32), email }));
     if (!name) return json_({ ok: false, error: 'Please enter your name' });
     if (!validEmail_(email) || !validEmail_(payEmail)) return json_({ ok: false, error: 'Please check your email address' });
+    if (BLOCKED_STATES.indexOf(String(p.state || '').toUpperCase()) >= 0)
+      return json_({ ok: false, error: 'Sorry, the contest isn’t open to residents of ' + String(p.state).toUpperCase() + ', where paid fantasy contests aren’t permitted.' });
     if (!teams.length || teams.length > CFG.maxPerPerson) return json_({ ok: false, error: 'Choose 1 to ' + CFG.maxPerPerson + ' entries' });
     if (teams.some((t) => !t.name)) return json_({ ok: false, error: 'Every team needs a name' });
     if (new Set(teams.map((t) => t.name.toLowerCase())).size !== teams.length) return json_({ ok: false, error: 'Give each team its own name' });
