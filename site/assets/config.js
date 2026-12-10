@@ -7,6 +7,7 @@ window.TPC = {
   entryFee: 25,                 // $ per entry
   maxEntriesPerPerson: 3,
   contactEmail: "play@theplayoffchallenge.com",
+  lastYearEntries: 39,         // 2025 field size: the prize estimate starts here until this year passes showCountsAt
   showCountsAt: 10,             // hide live entry count / pool until this many paid entries
 
   // Paste your LeagueSafe league join link here once the league is created.
