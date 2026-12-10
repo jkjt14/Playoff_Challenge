@@ -380,7 +380,7 @@ function setup() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Playoff Challenge')
     .addItem('Check LeagueSafe emails now', 'processLeagueSafe')
-    .addItem('Create MFL teams for paid entries now', 'createMflTeams_')
+    .addItem('Create MFL teams for paid entries now', 'createMflTeams')
     .addItem('Send daily summary now', 'dailySummary')
     .addItem('Draw New Year’s winner now (normally automatic)', 'drawEB')
     .addItem('Draw Kickoff winner now (normally automatic)', 'drawLC')
@@ -1013,6 +1013,9 @@ function helpSummary_() {
  * saying their teams are live. Set the league's number of franchises above the expected field size;
  * if it runs out, Joel gets an email to add more.
  */
+/** Run from the editor or the sheet menu: creates MFL teams for paid entries now */
+function createMflTeams() { createMflTeams_(); }
+
 function createMflTeams_() {
   if (!MFL.league || !P.getProperty('MFL_USER') || !P.getProperty('MFL_PASS')) return;
   const teams = rows_('teams');
