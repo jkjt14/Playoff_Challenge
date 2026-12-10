@@ -537,6 +537,11 @@
       const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Sending to MyFantasyLeague…";
       const j = await api("lineup", { fid, week: wk.mflWeek, starters: ids, names: ids.map((id) => byId[id].name + " (" + byId[id].pos + ", " + byId[id].team + ")") });
       btn.disabled = false; drawSlots();
+      if (!j.ok && /lineup is open now/i.test(j.error || "")) {   // this page has an old week cached: refresh it
+        try { sessionStorage.removeItem("tpc_cfg"); } catch (e) {}
+        msg.innerHTML = `<div class="alert err">${esc(j.error)} Reloading…</div>`;
+        setTimeout(() => location.reload(), 1500); return;
+      }
       msg.innerHTML = j.ok
         ? `<div class="alert ok"><b>Saved.</b> MyFantasyLeague accepted this lineup at ${fmtET(j.savedAt || new Date())}. A receipt is on its way to your email. You can change it until the lock.</div>`
         : `<div class="alert err">${esc(j.error)}</div>`;
