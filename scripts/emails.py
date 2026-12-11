@@ -348,6 +348,12 @@ def recap():
         lock = datetime.fromisoformat(nxt["lock"]).astimezone(timezone(timedelta(hours=-5)))
         blocks.append(section(news_strip("Up next", f"{e(nxt['round'])} lineups lock", lock.strftime("%A, %b %-d at %-I:%M %p ET") + ". A missing lineup scores zero.") .replace('<tr><td class="px"', '<tr><td class="px"'), pad="0"))
         blocks.append(section(button("Set your lineup", SITE + "/myteams.html"), pad="18px 32px 10px"))
+    if wk[done] == wk[-1]:   # Super Bowl scored: this is the season wrap-up
+        blocks.append(section(callout("Thanks for playing — one favor?",
+            "If you enjoyed this year’s Playoff Challenge, please leave a quick review on LeagueSafe. "
+            "It takes 30 seconds and helps new players trust the league next season. "
+            "Log in at leaguesafe.com, open <b>The 2026 Playoff Challenge</b>, and tap <b>Review commissioner</b>.")
+            + button("Leave a review", "https://www.leaguesafe.com"), pad="12px 32px 18px"))
     blocks.append(signoff())
     title_round = rnd
     return dict(
