@@ -354,12 +354,19 @@ function dailySummary() {
     'Registered entries: ' + reg + '\nPaid entries: ' + paid + '\nPrize pool: ' + money_(paid * CFG.fee) +
     DRAWINGS.map((d) => '\n' + d.name + ' tickets: ' + ticketPool_(d).length + (P.getProperty('WIN_' + d.id) ? ' (drawn)' : '')).join('') +
     '\nPaid teams created on MFL: ' + created + ' / ' + paidTeams +
-    '\nPayments needing review: ' + review + helpSummary_() + (P.getProperty('MC_LAST_ERROR') ? '\n\nLast Mailchimp error: ' + P.getProperty('MC_LAST_ERROR') : '') + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
+    '\nPayments needing review: ' + review + helpSummary_() + (recentMcError_() ? '\n\nMailchimp error in the last day: ' + recentMcError_() : '') + '\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
 }
 
 /* ------------------------------------------------------------------ */
 /* 5. Mailchimp                                                         */
 /* ------------------------------------------------------------------ */
+// only errors from the last 24 hours show in the daily summary (older ones were fixed or retried)
+function recentMcError_() {
+  const e = P.getProperty('MC_LAST_ERROR') || '';
+  const t = Date.parse(e.split(' ')[0]);
+  return e && t && Date.now() - t < 86400000 ? e : '';
+}
+
 function mcUpsert_(email, name, tags) {
   if (!CFG.mcKey || !CFG.mcList) { console.warn('Mailchimp: MAILCHIMP_KEY or MAILCHIMP_LIST not set'); return { ok: false, error: 'MAILCHIMP_KEY or MAILCHIMP_LIST script property is missing' }; }
   try {
