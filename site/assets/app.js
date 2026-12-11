@@ -543,6 +543,15 @@
     </ol>`;
   }
 
+  // after the last lock: games are underway (no "contest is over" until the final week has been played)
+  function lockedNote() {
+    const lw = liveWeek();
+    if (!lw) return "";
+    const ended = Date.now() - new Date(lw.lock).getTime() > 5 * 86400000;   // well after the final round's kickoff
+    return ended ? `<p class="muted">The contest is over — thanks for playing! Final results are on <a href="standings.html">Standings</a>.</p>`
+      : `<p><b>${esc(lw.round)}</b> games are underway and lineups are locked. Follow along on <a href="live.html">Live</a>.</p>`;
+  }
+
   async function myteams() {
     const box = $("#mine"), signin = $("#signin");
     const jc = new URLSearchParams(location.search).get("join");
@@ -590,7 +599,7 @@
     const wk = openWeek();
     box.innerHTML = `
       <p class="small muted">Signed in as <b>${esc(j.email)}</b> · <a href="#" id="out">Sign out</a></p>
-      ${wk ? `<p><b>${esc(wk.round)}</b> lineups lock <b>${fmtET(wk.lock)}</b> <span class="muted">(${countdownText(new Date(wk.lock))} left)</span></p>` : `<p class="muted">The contest is over — thanks for playing!</p>`}
+      ${wk ? `<p><b>${esc(wk.round)}</b> lineups lock <b>${fmtET(wk.lock)}</b> <span class="muted">(${countdownText(new Date(wk.lock))} left)</span></p>` : lockedNote()}
       ${j.teams.length ? j.teams.map((t) => `
         <div class="team-card">
           <h3 style="margin-top:8px">${esc(t.name)}</h3>

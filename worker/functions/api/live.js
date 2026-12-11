@@ -26,7 +26,10 @@ export async function onRequestGet({ request, env }) {
         })),
       }));
       teams.sort((a, b) => b.score - a.score);
-      return { week: Number(w), updated: new Date().toISOString(), teams };
+      const out = { week: Number(w), updated: new Date().toISOString(), teams };
+      if (!teams.length) out.check = { league: env.MFL_LEAGUE_ID || null, host: env.MFL_HOST || null, mflError: live.error || league.error || null,
+        franchisesScored: rows.length, franchisesNamed: Object.keys(names).length };   // shown only when nothing matched, to spot a wrong league/host
+      return out;
     });
   } catch (e) {
     return json({ error: String(e.message || e) }, 5);
