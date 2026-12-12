@@ -365,9 +365,9 @@ def recap():
         blocks.append(section(callout(f"{rnd} high score · {hi['score']:.1f} pts", f"<b>{', '.join(e(x) for x in hi['teams'])}</b> takes the weekly prize of {money(weekly_prize(len(teams)))}." + (" Tied teams split it." if len(hi['teams']) > 1 else "")), pad="8px 32px 14px"))
     if notes:
         blocks.append(section(h("From the commissioner", 20) + md(notes), pad="16px 32px 4px"))
-    blocks.append(section(h("Top 10", 22) + table + p(f'<a href="{SITE}/standings.html" style="color:{GREEN};font-weight:700">Full standings &rarr;</a>', size=14, mt=12, mb=0), pad="16px 32px 18px"))
+    blocks.append(section(h("Top 10", 22) + table + p(f'<a href="{SITE}/standings.html" style="color:{GREEN};font-weight:700">Full standings</a>', size=14, mt=12, mb=0), pad="16px 32px 18px"))
     if popular:
-        blocks.append(section(h(f"Most started in the {rnd} round", 20) + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{pop_rows}</table>' + p(f'<a href="{SITE}/used.html" style="color:{GREEN};font-weight:700">Who you’ve used and who’s left &rarr;</a>', size=14, mt=12, mb=0), pad="10px 32px 18px"))
+        blocks.append(section(h(f"Most started in the {rnd} round", 20) + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{pop_rows}</table>' + p(f'<a href="{SITE}/used.html" style="color:{GREEN};font-weight:700">Who you’ve used and who’s left</a>', size=14, mt=12, mb=0), pad="10px 32px 18px"))
     if nxt:
         lock = datetime.fromisoformat(nxt["lock"]).astimezone(timezone(timedelta(hours=-5)))
         blocks.append(section(news_strip("Up next", f"{e(nxt['round'])} lineups lock", lock.strftime("%A, %b %-d at %-I:%M %p ET") + ". A missing lineup scores zero.") .replace('<tr><td class="px"', '<tr><td class="px"'), pad="0"))
