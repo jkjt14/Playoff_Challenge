@@ -40,6 +40,7 @@ const DRAWINGS = [
   { id: 'LC', name: 'Kickoff Free Entry', deadline: '2027-01-15T23:59:00-05:00', drawAt: '2027-01-16T09:00:00-05:00', fn: 'drawLC' },
 ];
 const REFERRAL_CAP = 5;
+const fmtET_ = (d) => Utilities.formatDate(new Date(d), 'America/New_York', "EEE MMM d 'at' h:mm a 'ET'");
 const openDrawing_ = () => DRAWINGS.find((d) => new Date() < new Date(d.deadline)) || null;
 
 const SHEETS = {
@@ -334,7 +335,10 @@ function applyPayment_(reg, p) {
       (openDrawing_() && new Date(p.Received) <= new Date(openDrawing_().deadline)
         ? 'You have ' + paidNow + ' ticket(s) in the ' + openDrawing_().name + ' Drawing for a free entry.\n\n' : '') +
       'Know someone new who’d play? Send them your link — every new player who pays earns you a bonus drawing ticket:\n' + CFG.siteUrl + '/register.html?ref=' + reg.RegID + '\n\n' +
-      'Your teams go live after Week 16, when MyFantasyLeague opens playoff leagues. Then sign in at ' + CFG.siteUrl + '/myteams.html with this email to set every lineup in one place — no MFL account needed.\n\nGood luck!\n— The Playoff Challenge',
+      (kickoffSoon_()
+        ? 'Wild Card lineups lock ' + fmtET_(openWeek_().lock) + '. Your team will be live within minutes: sign in at ' + CFG.siteUrl + '/myteams.html with this email and set your lineup. ' +
+          'Quick refresher: 9 starters (QB, 2 RB, 3 WR, TE, flex, defense), use each player once for the whole playoffs, and partial lineups are fine if you run out.\n\nGood luck!\nThe Playoff Challenge'
+        : 'Your teams go live after Week 16, when MyFantasyLeague (MFL) opens playoff leagues. Then sign in at ' + CFG.siteUrl + '/myteams.html with this email to set every lineup in one place. No MFL account needed.\n\nGood luck!\nThe Playoff Challenge'),
   });
   mcUpsert_(reg.Email, reg.Name, [CFG.season + ' Paid']);
 }
@@ -1028,7 +1032,50 @@ function publicConfig_() {
 /* ================================================================== */
 /* Lineup reminder: about 3 hours before each lock (hourly job)         */
 /* ================================================================== */
+/** True in the last few days before the Wild Card lock (registration's final stretch). */
+function kickoffSoon_() {
+  const wk = openWeek_();
+  return !!wk && /wild/i.test(String(wk.round)) && new Date(wk.lock).getTime() - Date.now() < 4 * 864e5;
+}
+
+/**
+ * Registered but not (fully) paid: at most 3 friendly nudges, then stop.
+ * 1) a day after registering  2) four days after (and 2+ days after the first)
+ * 3) the day before registration closes. Only sent 8 AM to 9 PM Eastern.
+ */
+function remindUnpaid_() {
+  const close = new Date(P.getProperty('REG_CLOSE') || '2027-01-16T16:30:00-05:00');   // Wild Card kickoff
+  const now = Date.now();
+  if (!(close > now)) return;
+  const hourET = Number(Utilities.formatDate(new Date(), 'America/New_York', 'H'));
+  if (hourET < 8 || hourET >= 21) return;
+  const H = 36e5;
+  rows_('reg').forEach((r) => {
+    const owed = Number(r.Entries || 0) - Number(r.PaidEntries || 0);
+    if (owed <= 0 || r.Status === 'Removed' || !r.Email) return;
+    const key = 'payrem_' + r.RegID;
+    const st = JSON.parse(P.getProperty(key) || '{"n":0,"t":0}');
+    if (st.n >= 3) return;
+    const age = (now - new Date(r.Submitted).getTime()) / H, since = (now - st.t) / H, left = (close - now) / H;
+    const due = (st.n === 0 && age >= 24) || (st.n === 1 && age >= 96 && since >= 48) || (left <= 30 && since >= 20 && age >= 6);
+    if (!due) return;
+    const d = openDrawing_();
+    sendMail_({
+      to: r.Email, name: 'The Playoff Challenge',
+      subject: owed === Number(r.Entries) ? (owed === 1 ? 'Your Playoff Challenge team isn’t paid yet' : 'Your Playoff Challenge teams aren’t paid yet') : 'You still have ' + owed + ' unpaid entr' + (owed === 1 ? 'y' : 'ies'),
+      body: 'Hi ' + String(r.Name).split(' ')[0] + ',\n\nYou registered for The Playoff Challenge, but ' +
+        (owed === 1 ? 'one entry hasn’t' : owed + ' entries haven’t') + ' been paid yet, so ' + (owed === 1 ? 'that team isn’t' : 'those teams aren’t') + ' in the contest.\n\n' +
+        'Pay $' + CFG.fee * owed + ' plus LeagueSafe’s small fee here:\n' + (P.getProperty('LEAGUESAFE_URL') || 'https://www.leaguesafe.com/join/4490004') + '\n\n' +
+        'Use the same name you registered with (' + r.Name + ') and it’s matched automatically within minutes.\n\n' +
+        (d ? 'Pay by ' + fmtET_(d.deadline) + ' and each entry is a ticket in the ' + d.name + ' Drawing.\n\n' : '') +
+        'Registration closes ' + fmtET_(close) + '.\n\nAlready paid under a different name? Just reply to this email and we’ll match it.\n\nThe Playoff Challenge',
+    });
+    P.setProperty(key, JSON.stringify({ n: st.n + 1, t: now }));
+  });
+}
+
 function remindLineups() {
+  try { remindUnpaid_(); } catch (e) { console.warn('remindUnpaid_', e); }
   const wk = openWeek_(); if (!wk) return;
   const hours = (new Date(wk.lock).getTime() - Date.now()) / 36e5;
   const which = hours <= 3 ? '3' : null;          // one reminder only, about 3 hours before lock
