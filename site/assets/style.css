@@ -371,12 +371,17 @@ nav.top .more{color:#cfd8dc}
 .hero-big{background:
     radial-gradient(ellipse 40% 60% at 15% -10%,rgba(255,255,255,.35),transparent 60%),
     radial-gradient(ellipse 40% 60% at 85% -10%,rgba(255,255,255,.35),transparent 60%),
-    linear-gradient(0deg,#24603a 0,#1d4a2c 72px,#18303f 73px,#0b1720 100%)}
-.hero-big::before{inset:auto 0 0 0;height:72px}
+    linear-gradient(0deg,#24603a 0,#1d4a2c 92px,#18303f 93px,#0b1720 100%)}
+.hero-big::before{inset:auto 0 0 0;height:92px}
 @media(min-width:601px){
   .hero-big{background:
     radial-gradient(ellipse 40% 60% at 15% -10%,rgba(255,255,255,.35),transparent 60%),
     radial-gradient(ellipse 40% 60% at 85% -10%,rgba(255,255,255,.35),transparent 60%),
-    linear-gradient(0deg,#24603a 0,#1d4a2c 96px,#18303f 97px,#0b1720 100%)}
-  .hero-big::before{height:96px}
+    linear-gradient(0deg,#24603a 0,#1d4a2c 100px,#18303f 101px,#0b1720 100%)}
+  .hero-big::before{height:100px}
 }
+
+/* buttons centered in the field strip: 24px of turf above and below */
+.hero-big{padding-bottom:24px}
+.hero-big .hero-btns{margin-top:32px}
+@media(max-width:600px){.hero-big{padding-bottom:24px}.hero-big .hero-btns{margin-top:32px}}
