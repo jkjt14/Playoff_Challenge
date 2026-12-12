@@ -21,6 +21,12 @@ from datetime import datetime, timezone
 from http.cookiejar import CookieJar
 
 LEAGUE = os.environ.get("MFL_LEAGUE_ID", "").strip()
+if not LEAGUE:  # one source of truth: the league the site's worker uses (wrangler.jsonc "vars")
+    try:
+        _w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrangler.jsonc"), encoding="utf-8").read()
+        LEAGUE = (re.search(r'"MFL_LEAGUE_ID"\s*:\s*"(\d+)"', _w) or [None, ""])[1]
+    except OSError:
+        pass
 YEAR = os.environ.get("MFL_YEAR", "2026").strip()
 USER, PASS = os.environ.get("MFL_USER", ""), os.environ.get("MFL_PASS", "")
 OUT = os.path.join(os.path.dirname(__file__), "..", "site", "data")

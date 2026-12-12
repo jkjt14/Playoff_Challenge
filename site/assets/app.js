@@ -239,10 +239,15 @@
       }
       const n = s.paidEntries || 0;
       if (n >= (C.showCountsAt || 0)) {          // real numbers once the field is big enough to brag about
-        $("#st-a").textContent = n; $("#st-al").textContent = "Paid entries";
-        $("#st-b").textContent = money(n * C.entryFee); $("#st-bl").textContent = "Prize pool";
+        // the live pool leads; it only grows from here
+        $("#st-a").textContent = money(n * C.entryFee); $("#st-al").textContent = "Prize pool so far";
+        $("#st-a").closest(".stat").classList.add("lead");
+        $("#st-b").textContent = n; $("#st-bl").textContent = "Teams in";
         prizeTeaser(n);                         // default the estimate to the real field, rounded up to 25
+        const now1 = $("#pz-now"); if (now1) { now1.hidden = false; now1.innerHTML = `First place with today's ${n} teams: <b>${money(payouts(n).rows[0])}</b>. It only goes up.`; }
       }
+      const rec = (s.recent || []).filter(Boolean);
+      if (rec.length >= 3 && regOpen) { const j = $("#joined"); j.hidden = false; j.innerHTML = `<b>Just joined:</b> ${rec.map(esc).join(" · ")}`; }
       $("#st-c").textContent = money(weeklyPrize(n));
     } catch (e) { /* stats optional */ }
   }
@@ -299,7 +304,7 @@
     const qs = new URLSearchParams(location.search);
     const clean = (v) => (v && !/\*\|/.test(v) ? v : "");      // ignore unfilled Mailchimp merge tags
     if (clean(qs.get("n"))) $("#name").value = clean(qs.get("n")).trim();
-    if (clean(qs.get("e"))) $("#email").value = clean(qs.get("e")).trim().toLowerCase();
+    if (clean(qs.get("e"))) $("#email").value = $("#email2").value = clean(qs.get("e")).trim().toLowerCase();
     const c = +qs.get("c");
     if (c >= 1 && c <= C.maxEntriesPerPerson) countSel.value = String(c);
     // where they came from: a link's ?src= (kept across pages) wins, otherwise their answer to "How did you hear"
@@ -322,6 +327,9 @@
       const msg = $("#msg"); msg.innerHTML = "";
       const cards = [...teams.querySelectorAll(".team-card")];
       const teamList = cards.map((c) => ({ name: c.querySelector("[name=tname]").value.trim() }));
+      const em1 = $("#email").value.trim().toLowerCase(), em2 = $("#email2").value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em1)) { msg.innerHTML = `<div class="alert err">Please enter a valid email.</div>`; $("#email").focus(); return; }
+      if (em1 !== em2) { msg.innerHTML = `<div class="alert err">The two emails don't match. Check for a typo, since this is the email you'll sign in with.</div>`; $("#email2").focus(); return; }
       if (teamList.some((t) => !t.name)) { msg.innerHTML = `<div class="alert err">Give every team a name.</div>`; return; }
       if (new Set(teamList.map((t) => t.name.toLowerCase())).size !== teamList.length) { msg.innerHTML = `<div class="alert err">Each team needs its own name.</div>`; return; }
       if (!$("#agree").checked) { msg.innerHTML = `<div class="alert err">Please confirm you're 18+ and agree to the rules.</div>`; return; }
@@ -405,7 +413,8 @@
     const box = $("#standings");
     let d;
     try { d = await getJSON("data/standings.json"); } catch (e) { d = { demo: true }; }
-    if (d.demo || !(d.teams || []).length) {          // no sample teams in public: real standings start at Wild Card
+    const preWC = new Date() < new Date(C.weeks[0].lock);   // test-league data never shows before the real Wild Card lock
+    if (preWC || d.demo || !(d.teams || []).length) {          // no sample teams in public: real standings start at Wild Card
       box.innerHTML = `<div class="alert info">Standings appear here once Wild Card weekend kicks off, ${fmtET(C.weeks[0].lock)}.</div>`;
       $("#winners").innerHTML = `<tr><td colspan="3" class="muted">No completed weeks yet.</td></tr>`; $("#q").hidden = true; return;
     }
@@ -461,7 +470,7 @@
     const box = $("#used");
     let d;
     try { d = await getJSON("data/used.json"); } catch (e) { d = { demo: true }; }
-    if (d.demo) {
+    if (d.demo || new Date() < new Date(C.weeks[0].lock)) {
       $("#owned").innerHTML = `<p class="muted">The first report appears when Wild Card lineups lock, ${fmtET(C.weeks[0].lock)}.</p>`;
       box.innerHTML = `<p class="muted">Each team’s used and still-available players appear here once the playoff league opens after Week 16.</p>`;
       $("#team").closest("section").querySelector("label").hidden = true; $("#team").hidden = true; return;
@@ -597,12 +606,18 @@
     if (!j.ok) { box.innerHTML = `<div class="alert err">${esc(j.error)}</div>`; if (!store.get("session")) setTimeout(() => location.reload(), 1500); return; }
     store.set("myfids", j.teams.filter((t) => t.fid).map((t) => t.fid).join(","));
     const wk = openWeek();
+    const canRename = !DEMO && new Date() < new Date(C.weeks[0].lock);
     box.innerHTML = `
       <p class="small muted">Signed in as <b>${esc(j.email)}</b> · <a href="#" id="out">Sign out</a></p>
       ${wk ? `<p><b>${esc(wk.round)}</b> lineups lock <b>${fmtET(wk.lock)}</b> <span class="muted">(${countdownText(new Date(wk.lock))} left)</span></p>` : lockedNote()}
       ${j.teams.length ? j.teams.map((t) => `
         <div class="team-card">
           <h3 style="margin-top:8px">${esc(t.name)}</h3>
+          ${canRename ? `<details class="rename small"><summary>Rename this team</summary>
+            <form data-key="${esc(t.key)}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+              <input name="nn" maxlength="32" value="${esc(t.name)}" style="flex:1;min-width:160px" aria-label="New team name">
+              <button class="btn btn-outline" type="submit">Save name</button></form><div class="rmsg"></div>
+            <p class="muted" style="margin:4px 0 0">Names lock when the Wild Card round kicks off.</p></details>` : ""}
           ${teamSteps(t, wk)}
           ${!t.paid ? `<p class="small">Not paid yet? <a href="${esc(C.leagueSafeUrl || "register.html")}" target="_blank" rel="noopener">Pay on LeagueSafe</a> with this email. It usually shows here within a few minutes.</p>` : ""}
           <p>${t.ready && wk ? `<a class="btn btn-gold" href="lineup.html?f=${encodeURIComponent(t.fid)}">${t.saved ? "Edit lineup" : "Set lineup"}</a> ` : ""}
@@ -610,6 +625,17 @@
         </div>`).join("") : `<div class="alert info">No teams found for this email.</div>`}
       <p><a class="btn btn-teal" href="live.html">Live scoring</a></p>
       ${wk ? calendarHTML() : ""}`;
+    box.querySelectorAll("details.rename form").forEach((f) => f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const out = f.parentNode.querySelector(".rmsg"), nn = f.nn.value.trim(), b = f.querySelector("button");
+      if (!nn) { out.innerHTML = `<div class="alert err">Type a team name.</div>`; return; }
+      b.disabled = true; b.textContent = "Saving…";
+      let r; try { r = await api("rename", { key: f.dataset.key, name: nn }); } catch (x) { r = { ok: false, error: "Couldn't reach the server. Try again." }; }
+      b.disabled = false; b.textContent = "Save name";
+      if (!r.ok) { out.innerHTML = `<div class="alert err">${esc(r.error)}</div>`; return; }
+      f.closest(".team-card").querySelector("h3").textContent = r.name;
+      out.innerHTML = `<div class="alert ok">Saved. Your team is now ${esc(r.name)}.</div>`;
+    }));
     $("#out").addEventListener("click", async (e) => { e.preventDefault(); await api("logout"); store.set("session", null); store.set("myfids", null); store.set("mygroups", null); location.reload(); });
     if (j.teams.length && !DEMO) groupsPanel(box, j.teams);
   }

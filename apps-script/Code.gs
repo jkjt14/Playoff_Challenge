@@ -40,6 +40,7 @@ const DRAWINGS = [
   { id: 'LC', name: 'Kickoff Free Entry', deadline: '2027-01-15T23:59:00-05:00', drawAt: '2027-01-16T09:00:00-05:00', fn: 'drawLC' },
 ];
 const REFERRAL_CAP = 5;
+const regClose_ = () => new Date(P.getProperty('REG_CLOSE') || '2027-01-16T16:30:00-05:00');   // Wild Card kickoff
 const fmtET_ = (d) => Utilities.formatDate(new Date(d), 'America/New_York', "EEE MMM d 'at' h:mm a 'ET'");
 const openDrawing_ = () => DRAWINGS.find((d) => new Date() < new Date(d.deadline)) || null;
 
@@ -122,6 +123,8 @@ function doPost(e) {
     const teams = (p.teams || []).map((t) => ({ name: String(t.name || '').trim().slice(0, 32), email }));
     if (!name) return json_({ ok: false, error: 'Please enter your name' });
     if (!validEmail_(email) || !validEmail_(payEmail)) return json_({ ok: false, error: 'Please check your email address' });
+    if (new Date() >= regClose_())
+      return json_({ ok: false, error: 'Registration is closed. The Wild Card round has kicked off.' });
     if (BLOCKED_STATES.indexOf(String(p.state || '').toUpperCase()) >= 0)
       return json_({ ok: false, error: 'Sorry, the contest isn’t open to residents of ' + String(p.state).toUpperCase() + ', where paid fantasy contests aren’t permitted.' });
     if (!teams.length || teams.length > CFG.maxPerPerson) return json_({ ok: false, error: 'Choose 1 to ' + CFG.maxPerPerson + ' entries' });
@@ -193,6 +196,9 @@ function doGet(e) {
   const out = JSON.stringify({
     paidEntries: regs.reduce((a, r) => a + Number(r.PaidEntries || 0), 0),
     registeredEntries: regs.reduce((a, r) => a + Number(r.Entries || 0), 0),
+    // newest paid teams for the home page "just joined" line: team names only, never player names
+    recent: rows_('teams').filter((t) => t.Paid === true && t.PaidAt && !/^test/i.test(String(t.TeamName)))
+      .sort((a, b) => new Date(b.PaidAt) - new Date(a.PaidAt)).slice(0, 6).map((t) => String(t.TeamName).slice(0, 32)),
     drawings: DRAWINGS.reduce((o, d) => {
       const w = P.getProperty('WIN_' + d.id);
       o[d.id] = { tickets: ticketPool_(d).length, winner: w ? JSON.parse(w) : null };
@@ -284,6 +290,13 @@ function matchPayments_() {
   const regs = rows_('reg').filter((r) => r.Status !== 'Removed');
   const unmatched = [];
   pays.forEach((p) => {
+    if (p.Status === 'New' && p.Received && new Date(p.Received) >= regClose_()) {   // paid after the Wild Card lock
+      set_('pay', p._row, 'Status', 'Late: refund');
+      sendMail_(CFG.admin, 'Playoff Challenge: payment after registration closed',
+        p.PayerName + ' paid $' + p.Amount + ' on LeagueSafe at ' + fmtET_(p.Received) + ', after the Wild Card lock.\n' +
+        'No team was created. Refund it on LeagueSafe (league page → owner → refund).\n\nSheet: ' + SpreadsheetApp.getActive().getUrl());
+      return;
+    }
     let reg = null;
     if (p.MatchedRegID) reg = regs.find((r) => r.RegID === String(p.MatchedRegID).trim());   // manual match typed in by Joel
     if (!reg && p.PayerEmail) {
@@ -312,6 +325,7 @@ function matchPayments_() {
 function applyPayment_(reg, p) {
   const now = new Date();
   const paidBefore = Number(reg.PaidEntries || 0);
+  const added = addPaidExtras_(reg, Number(p.Entries) - (Number(reg.Entries) - paidBefore));   // paid for more teams than registered
   const paidNow = Math.min(Number(reg.Entries), paidBefore + Number(p.Entries));
   set_('reg', reg._row, 'PaidEntries', paidNow);
   set_('reg', reg._row, 'Status', paidNow >= Number(reg.Entries) ? 'Paid' : 'Partially paid');
@@ -320,6 +334,7 @@ function applyPayment_(reg, p) {
   set_('pay', p._row, 'MatchedRegID', reg.RegID);
   set_('pay', p._row, 'Status', 'Matched');
   if (Number(p.Entries) > Number(reg.Entries) - paidBefore) set_('pay', p._row, 'Status', 'Matched — overpaid, check');
+  else if (added.length) set_('pay', p._row, 'Status', 'Matched (+' + added.length + ' team' + (added.length > 1 ? 's' : '') + ' added)');
   // flag that many teams as paid, in order
   const teams = rows_('teams').filter((t) => t.RegID === reg.RegID).sort((a, b) => a.TeamNo - b.TeamNo);
   teams.slice(0, paidNow).forEach((t) => { if (t.Paid !== true) { set_('teams', t._row, 'Paid', true); set_('teams', t._row, 'PaidAt', now); } });
@@ -332,6 +347,9 @@ function applyPayment_(reg, p) {
       (paidNow < Number(reg.Entries) ? 'Still to pay: ' + (Number(reg.Entries) - paidNow) + ' more entr' + (Number(reg.Entries) - paidNow === 1 ? 'y' : 'ies') +
         ' ($' + CFG.fee * (Number(reg.Entries) - paidNow) + ' plus LeagueSafe’s fee). Pay on LeagueSafe with the same name and your other team' +
         (Number(reg.Entries) - paidNow === 1 ? '' : 's') + ' will be marked paid automatically: ' + (P.getProperty('LEAGUESAFE_URL') || 'https://www.leaguesafe.com/join/4490004') + '\n\n' : '') +
+      (added.length ? 'You paid for ' + added.length + ' more team' + (added.length > 1 ? 's' : '') + ' than you registered, so we added ' +
+        added.map((n) => '“' + n + '”').join(' and ') + ' for you. Want a different name? Rename ' + (added.length > 1 ? 'them' : 'it') +
+        ' on My Teams any time before the Wild Card lock: ' + CFG.siteUrl + '/myteams.html\n\n' : '') +
       (openDrawing_() && new Date(p.Received) <= new Date(openDrawing_().deadline)
         ? 'You have ' + paidNow + ' ticket(s) in the ' + openDrawing_().name + ' Drawing for a free entry.\n\n' : '') +
       'Know someone new who’d play? Send them your link — every new player who pays earns you a bonus drawing ticket:\n' + CFG.siteUrl + '/register.html?ref=' + reg.RegID + '\n\n' +
@@ -341,6 +359,27 @@ function applyPayment_(reg, p) {
         : 'Your teams go live after Week 16, when MyFantasyLeague (MFL) opens playoff leagues. Then sign in at ' + CFG.siteUrl + '/myteams.html with this email to set every lineup in one place. No MFL account needed.\n\nGood luck!\nThe Playoff Challenge'),
   });
   mcUpsert_(reg.Email, reg.Name, [CFG.season + ' Paid']);
+}
+
+// Overpayment: add the extra teams to the registration (up to the per-person cap) so nobody waits on Joel.
+// Returns the new team names; anything over the cap stays flagged 'overpaid, check' for a refund.
+function addPaidExtras_(reg, extra) {
+  if (!(extra > 0)) return [];
+  const have = rows_('reg').filter((r) => r.BaseEmail === reg.BaseEmail && r.Status !== 'Removed').reduce((a, r) => a + Number(r.Entries || 0), 0);
+  const n = Math.min(extra, CFG.maxPerPerson - have);
+  if (n <= 0) return [];
+  const mine = rows_('teams').filter((t) => t.RegID === reg.RegID).sort((a, b) => a.TeamNo - b.TeamNo);
+  const used = new Set(rows_('teams').map((t) => String(t.TeamName).trim().toLowerCase()));
+  const stem = String((mine[0] && mine[0].TeamName) || String(reg.Name).split(' ')[0]).replace(/\s+\d+$/, '').slice(0, 29);
+  const names = [];
+  for (let k = 2; names.length < n && k < 50; k++) {
+    const nm = stem + ' ' + k;
+    if (!used.has(nm.toLowerCase())) { names.push(nm); used.add(nm.toLowerCase()); }
+  }
+  names.forEach((nm, i) => sh_('teams').appendRow([reg.RegID, mine.length + i + 1, nm, reg.Email, false, '', '', false, false, 'Added from overpayment']));
+  reg.Entries = Number(reg.Entries) + names.length;
+  set_('reg', reg._row, 'Entries', reg.Entries);
+  return names;
 }
 
 /* ------------------------------------------------------------------ */
@@ -700,6 +739,35 @@ const PLAYER_API = {
     return { ok: true, email, week: wk, teams: myTeams_(email, wk) };
   },
 
+  /** Rename one of my teams (until the Wild Card lock). Renames the MFL franchise too if it exists. */
+  rename(p) {
+    const email = sessionEmail_(p.session);
+    if (new Date() >= regClose_()) return { ok: false, error: 'Team names are locked now that the Wild Card round has kicked off.' };
+    const name = String(p.name || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+    if (!name) return { ok: false, error: 'Type a team name.' };
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const base = baseEmail_(email);
+      const mine = {}; rows_('reg').filter((r) => r.BaseEmail === base && r.Status !== 'Removed').forEach((r) => (mine[r.RegID] = 1));
+      const teams = rows_('teams');
+      const t = teams.find((x) => mine[x.RegID] && x.RegID + '#' + x.TeamNo === String(p.key));
+      if (!t) return { ok: false, error: 'Team not found. Sign in again.' };
+      if (String(t.TeamName).trim() === name) return { ok: true, name };
+      if (teams.some((x) => x !== t && String(x.TeamName).trim().toLowerCase() === name.toLowerCase()))
+        return { ok: false, error: '“' + name + '” is taken. Pick another name.' };
+      if (t.MFL_FID) {
+        const fid = ('000' + t.MFL_FID).slice(-4);
+        const res = mflImport_({ TYPE: 'franchises', OVERLAY: '1', DATA: '<franchises><franchise id="' + fid + '" name="' + xmlEsc_(name) + '"/></franchises>' });
+        if (!res.ok) return { ok: false, error: 'MyFantasyLeague didn’t take the new name (' + res.error + '). Try again in a minute.' };
+        CacheService.getScriptCache().remove('mflLeague');
+      }
+      set_('teams', t._row, 'Notes', [t.Notes, 'renamed from ' + t.TeamName].filter(String).join('; '));
+      set_('teams', t._row, 'TeamName', name);
+      try { const r = rows_('reg').find((x) => x.RegID === t.RegID); mcUpsert_(r.Email, r.Name, []); } catch (e) { /* Mailchimp is best effort */ }
+      return { ok: true, name };
+    } finally { lock.releaseLock(); }
+  },
+
   /** Save a lineup: validate, send to MFL, log, email a receipt */
   lineup(p) {
     const email = sessionEmail_(p.session);
@@ -716,7 +784,10 @@ const PLAYER_API = {
     const bad = checkLineup_(team.fid, wk, starters);
     if (bad) return { ok: false, error: bad };
     if (new Date() >= new Date(wk.lock)) return { ok: false, error: 'Lineups locked at kickoff.' };   // re-check right before sending
-    const res = mflImportLineup_(team.fid, wk.mflWeek, starters);
+    let res = mflImportLineup_(team.fid, wk.mflWeek, starters);
+    if (res.ok && mflVerifyLineup_(team.fid, wk.mflWeek, starters) === false &&   // read it back: MFL must show exactly these starters
+        (Utilities.sleep(2000), mflVerifyLineup_(team.fid, wk.mflWeek, starters)) === false)   // one retry, in case MFL is a moment behind
+      res = { ok: false, error: 'it accepted the save but shows a different lineup. Please try again.' };
     const names = (p.names || []).slice(0, 9).map((x) => String(x).slice(0, 40));
     sh_('lineups').appendRow([new Date(), email, team.regId, team.fid, team.name, wk.mflWeek, starters.join(','), names.join(', '), res.ok ? 'OK' : res.error]);
     if (!res.ok) return { ok: false, error: 'MyFantasyLeague didn’t accept that lineup: ' + res.error };
@@ -1044,7 +1115,7 @@ function kickoffSoon_() {
  * 3) the day before registration closes. Only sent 8 AM to 9 PM Eastern.
  */
 function remindUnpaid_() {
-  const close = new Date(P.getProperty('REG_CLOSE') || '2027-01-16T16:30:00-05:00');   // Wild Card kickoff
+  const close = regClose_();
   const now = Date.now();
   if (!(close > now)) return;
   const hourET = Number(Utilities.formatDate(new Date(), 'America/New_York', 'H'));
@@ -1083,15 +1154,18 @@ function remindLineups() {
   const flag = 'rem' + which + '_' + wk.mflWeek;
   if (P.getProperty(flag)) return;
   P.setProperty(flag, new Date().toISOString());
-  const done = {};
-  rows_('lineups').filter((l) => Number(l.Week) === wk.mflWeek && l.MFLResult === 'OK').forEach((l) => (done[String(l.FID)] = true));
+  const done = {}, count = {};    // latest saved lineup per team, and how many starters it has
+  rows_('lineups').filter((l) => Number(l.Week) === wk.mflWeek && l.MFLResult === 'OK').forEach((l) => {
+    done[String(l.FID)] = true; count[String(l.FID)] = String(l.Starters).split(',').filter(String).length; });
   const regs = {}; rows_('reg').filter((r) => r.Status !== 'Removed').forEach((r) => (regs[r.RegID] = r));
   const byEmail = {};
   rows_('teams').forEach((t) => {
     const fid = t.MFL_FID ? ('000' + t.MFL_FID).slice(-4) : '';
-    if (t.Paid !== true || !fid || done[fid] || !regs[t.RegID]) return;
+    if (t.Paid !== true || !fid || !regs[t.RegID]) return;
+    if (done[fid] && count[fid] >= 9) return;           // full lineup: nothing to say
     const em = regs[t.RegID].Email;
-    (byEmail[em] = byEmail[em] || { name: regs[t.RegID].Name, teams: [] }).teams.push(t.TeamName);
+    const x = (byEmail[em] = byEmail[em] || { name: regs[t.RegID].Name, teams: [], partial: [] });
+    done[fid] ? x.partial.push(t.TeamName + ' (' + count[fid] + ' of 9 filled)') : x.teams.push(t.TeamName);
   });
   const lockTxt = Utilities.formatDate(new Date(wk.lock), 'America/New_York', "EEEE 'at' h:mm a 'ET'");
   let n = 0;
@@ -1099,15 +1173,21 @@ function remindLineups() {
   Object.keys(byEmail).forEach((em) => {
     const x = byEmail[em];
     if (testWeek && baseEmail_(em) !== baseEmail_(CFG.admin) && baseEmail_(em) !== 'jkjt14@gmail.com') return;
+    const missing = x.teams.length, part = x.partial.length;
     sendMail_({
       to: em, name: 'The Playoff Challenge',
-      subject: '⏰ 3 hours left: ' + 'no ' + wk.round + ' lineup yet for ' + (x.teams.length === 1 ? x.teams[0] : x.teams.length + ' of your teams'),
-      body: 'Hi ' + String(x.name).split(' ')[0] + ',\n\nNo ' + wk.round + ' lineup is saved yet for:\n' + x.teams.map((t) => '  • ' + t).join('\n') +
-        '\n\nLineups lock ' + lockTxt + '. A missing lineup scores zero.\n\nSet them in a minute: ' + CFG.siteUrl + '/myteams.html\n— The Playoff Challenge',
+      subject: '3 hours left: ' + (missing
+        ? 'no ' + wk.round + ' lineup yet for ' + (missing === 1 ? x.teams[0] : missing + ' of your teams')
+        : wk.round + ' lineup isn’t full for ' + (part === 1 ? x.partial[0].replace(/ \(.*/, '') : part + ' of your teams')),
+      body: 'Hi ' + String(x.name).split(' ')[0] + ',\n\n' +
+        (missing ? 'No ' + wk.round + ' lineup is saved yet for:\n' + x.teams.map((t) => '  - ' + t).join('\n') + '\n\nA missing lineup scores zero.\n\n' : '') +
+        (part ? 'These lineups have empty spots:\n' + x.partial.map((t) => '  - ' + t).join('\n') +
+          '\n\nIf you still have eligible players at those positions, fill them in. If you’ve already used everyone at a position, you’re all set.\n\n' : '') +
+        'Lineups lock ' + lockTxt + '.\n\nSet them in a minute: ' + CFG.siteUrl + '/myteams.html\nThe Playoff Challenge',
     });
     n++;
   });
-  sendMail_(CFG.admin, 'Playoff Challenge: ' + which + 'h lineup reminders sent to ' + n, n + ' people still had teams without a ' + wk.round + ' lineup.');
+  sendMail_(CFG.admin, 'Playoff Challenge: ' + which + 'h lineup reminders sent to ' + n, n + ' people had teams with no ' + wk.round + ' lineup or an incomplete one.');
 }
 
 
@@ -1294,6 +1374,28 @@ function createMflTeams_() {
           '— The Playoff Challenge' });
     });
   } finally { if (mine) lock.releaseLock(); }
+}
+
+/**
+ * Reads the week's starters back from MFL (commissioner view of live scoring) and compares.
+ * true = matches, false = MFL shows something else, null = couldn't check (never blocks a save).
+ */
+function mflVerifyLineup_(fid, week, starters) {
+  try {
+    const get = (cookie) => UrlFetchApp.fetch('https://' + MFL.host + '/' + MFL.year + '/export?TYPE=liveScoring&L=' + MFL.league + '&W=' + week + '&DETAILS=1&JSON=1',
+      { muteHttpExceptions: true, headers: { 'User-Agent': MFL.ua, Cookie: 'MFL_USER_ID=' + cookie } });
+    let r = get(mflCookie_(false));
+    if (r.getResponseCode() !== 200) r = get(mflCookie_(true));
+    const ls = (JSON.parse(r.getContentText()) || {}).liveScoring;
+    if (!ls) return null;
+    let rows = list_(ls.franchise);
+    list_(ls.matchup).forEach((m) => (rows = rows.concat(list_(m.franchise))));
+    const fr = rows.find((f) => String(f.id) === ('000' + fid).slice(-4));
+    if (!fr) return null;
+    const got = list_(fr.players && fr.players.player).filter((x) => !x.status || x.status === 'starter').map((x) => String(x.id)).sort();
+    const want = starters.map(String).sort();
+    return got.length === want.length && got.every((x, i) => x === want[i]);
+  } catch (e) { console.warn('mflVerifyLineup_', e); return null; }
 }
 
 function mflLeagueCommish_() {

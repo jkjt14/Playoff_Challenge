@@ -278,8 +278,10 @@ def campaigns(live=None):
     fp_now = first_prize(max(n_paid, 3)) if n_paid >= 10 else None
     C["last-call"] = dict(
         title="TPC 2026 · 5 Last call", date="Thu Jan 14, 10:00 AM ET",
-        subject="Last call: the Playoff Challenge closes Saturday at kickoff",
-        preheader="Free-entry tickets close Friday night.",
+        subject=(f"Last call: {money(fp_now)} to first place, and it closes Saturday" if n_paid >= 25
+                 else "Last call: the Playoff Challenge closes Saturday at kickoff"),
+        preheader=(f"{n_paid} teams are in, and the prize only goes up. Free-entry tickets close Friday night." if n_paid >= 25
+                   else "Free-entry tickets close Friday night."),
         include=["TPC List"], exclude=["2026 Paid"],
         blocks=[
             section(h("Last call", 34) + p(HELLO) + p("Wild Card weekend kicks off Saturday, and that’s when registration closes for good.", mb=0), pad="30px 32px 10px"),
