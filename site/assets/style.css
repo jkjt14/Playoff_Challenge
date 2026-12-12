@@ -360,3 +360,9 @@ nav.top .more{color:#cfd8dc}
   nav.top.open a[href="index.html"]{display:inline-block}
 }
 .news-tag{font-family:var(--display);font-weight:700;letter-spacing:1px;font-size:.95rem;padding:3px 10px}
+/* header buttons side by side on phones, so the field strip stays short */
+.hero-btns{flex-wrap:nowrap}
+@media(max-width:600px){
+  .hero-btns{margin-top:14px;gap:8px}
+  .hero-btns .btn{padding:10px 12px;font-size:1rem;white-space:nowrap;flex:0 1 auto}
+}
