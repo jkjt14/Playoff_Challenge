@@ -56,7 +56,7 @@
   //    paying about the top 10% of the field;
   //  - each new entry's money is added toward that target, never taken from anyone;
   //  - a new paid place opens about every 10 entries, starting at the entry fee and filling to $50 first.
-  const netPool = (n) => Math.max(0, n * C.entryFee - weeklyPrize(n) * 4);
+  const netPool = (n) => Math.max(0, n * C.entryFee - weeklyPrize(n) * 4 - (C.ringCost || 0));   // a fixed amount, so prizes still never drop
   function payTarget(n) {
     const ts = C.payoutTiers; let i = 0;
     while (i + 1 < ts.length && n >= ts[i + 1].min) i++;
@@ -111,7 +111,7 @@
       out.push(`<tr><td>${i === j ? ord(i + 1) : ord(i + 1) + "–" + ord(j + 1)}</td><td class="num">${p.pct[i]}%</td><td class="num">${money(p.rows[i])}${i === j ? "" : " each"}</td></tr>`);
       i = j;
     }
-    return `<p class="small">With <b>${entries}</b> paid entries: pool <b>${money(p.pool)}</b> · weekly high score <b>${money(p.weekly)}</b> × 4 · final prizes <b>${money(p.net)}</b> to the top <b>${p.rows.length}</b></p>
+    return `<p class="small">With <b>${entries}</b> paid entries: pool <b>${money(p.pool)}</b> · weekly high score <b>${money(p.weekly)}</b> × 4 · champion’s ring <b>${money(C.ringCost || 0)}</b> · final prizes <b>${money(p.net)}</b> to the top <b>${p.rows.length}</b></p>
       <table class="tbl"><thead><tr><th>Finish</th><th class="num">Share</th><th class="num">Prize</th></tr></thead><tbody>${out.join("")}</tbody></table>`;
   }
   const ENTRY_STEPS = Array.from({ length: 20 }, (_, i) => (i + 1) * 25);   // 25, 50, … 500

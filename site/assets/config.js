@@ -5,6 +5,7 @@
 window.TPC = {
   season: 2026,                 // NFL season (playoffs run Jan–Feb 2027)
   entryFee: 25,                 // $ per entry
+  ringCost: 55,                 // champion's ring (TrophySmack via LeagueSafe), taken off the top before final payouts
   maxEntriesPerPerson: 3,
   contactEmail: "play@theplayoffchallenge.com",
   // Paid entries in past seasons. Each one shows in the prize picker labelled with its year;

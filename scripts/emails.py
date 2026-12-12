@@ -49,6 +49,8 @@ def _cfg():
     return fee, weekly, tiers, weeks
 
 FEE, WEEKLY, TIERS, WEEKS = _cfg()
+_m = re.search(r"ringCost:\s*(\d+)", open(os.path.join(ROOT, "site/assets/config.js"), encoding="utf-8").read())
+RING = int(_m.group(1)) if _m else 0
 
 def weekly_prize(n):
     p = WEEKLY[0][1]
@@ -56,7 +58,7 @@ def weekly_prize(n):
         if n >= mn: p = pr
     return p
 
-def net_pool(n): return max(0, n * FEE - weekly_prize(n) * 4)
+def net_pool(n): return max(0, n * FEE - weekly_prize(n) * 4 - RING)
 
 def pay_target(n):
     i = 0
@@ -158,7 +160,7 @@ def champ_row():
 def signoff(extra=""):
     return section(p("Good luck,<br><b>Joel</b><br><span style='color:%s'>Commissioner, The Playoff Challenge</span>" % MUTED, mb=0) + (p(extra, size=14, color=MUTED, mt=14, mb=0) if extra else ""), pad="4px 32px 28px")
 
-def layout(subject, preheader, blocks, header="email-header.jpg", header_alt="The Playoff Challenge — Use him once. Choose wisely."):
+def layout(subject, preheader, blocks, header="email-header.jpg", header_alt="The Playoff Challenge: Use him once. Choose wisely."):
     return f'''<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting">
@@ -223,10 +225,10 @@ def campaigns(live=None):
             section(h("Same game you know", 22) + p("A new lineup every playoff round. Once you start a player, he’s gone for the rest of the playoffs. <b>Use him once. Choose wisely.</b>") +
                     bullets(["<b>No more waiting:</b> pay on LeagueSafe and you’re confirmed within minutes. Your team is set up automatically, no invite to wait on",
                              f"Highest score each round wins at least {money(weekly_prize(1))}",
-                             f"At last year’s {LAST_YEAR} teams, first place pays about <b>{money(fp_last)}</b> — and prizes only go up as more teams join",
+                             f"At last year’s {LAST_YEAR} teams, first place pays about <b>{money(fp_last)}</b> plus a <b>custom championship ring</b>, and prizes only go up as more teams join",
                              "Private group leaderboards for your fantasy league or office crew",
                              "Live scoring, and a calendar that reminds you before every lock"]), pad="18px 32px 6px"),
-            section(callout("Get in early: 2 shots at a free entry", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing — and counts again in the Kickoff drawing on Jan 16. Bring in a friend who’s never played and earn a bonus ticket (up to 5).") , pad="8px 32px 18px"),
+            section(callout("Get in early: 2 shots at a free entry", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing, and counts again in the Kickoff drawing on Jan 16. Bring in a friend who’s never played and earn a bonus ticket (up to 5).") , pad="8px 32px 18px"),
             section(button("Register now") + p("Takes about 2 minutes. Closes at Wild Card kickoff, <b>Sat Jan 16, 4:30 PM ET</b>.", size=14, color=MUTED, align="center", mt=10, mb=0), pad="6px 32px 22px"),
             champ_row(),
             signoff("P.S. Shawn F. has won it twice. Don’t let him hang a third banner."),
@@ -239,9 +241,9 @@ def campaigns(live=None):
         include=["Lapsed Engaged"], exclude=["2026 Paid"],
         blocks=[
             section(h("Remember this one?", 30) + p(HELLO) + p("You’ve played The Playoff Challenge before, so you know the hook: a new lineup every playoff round, and once you start a player you can’t use him again.", mb=0), pad="30px 32px 8px"),
-            news_strip("It’s back — and easier", "The part everyone hated is gone", "No MyFantasyLeague account. One email and one sign-in for <b style='color:#fff'>all your teams</b>. Set every lineup on your phone in under a minute."),
+            news_strip("It’s back, and easier", "The part everyone hated is gone", "No MyFantasyLeague account. One email and one sign-in for <b style='color:#fff'>all your teams</b>. Set every lineup on your phone in under a minute."),
             stats(STATS3),
-            section(h("How it works", 22) + steps(HOW), pad="20px 32px 4px"),
+            section(h("How it works", 22) + steps(HOW) + p("<b>New this year:</b> the champion gets a custom championship ring, on top of first-place money.", mt=10, mb=0), pad="20px 32px 4px"),
             section(callout("Free entry chances", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing, and counts again in the Kickoff drawing on Jan 16. Winner gets their $25 back or a free extra team."), pad="6px 32px 18px"),
             section(button("Get back in") + p("Got a group chat or fantasy league that would play? Start a private group leaderboard after you register and send them the invite link.", size=14, color=MUTED, align="center", mt=12, mb=0), pad="6px 32px 22px"),
             champ_row(),
@@ -255,7 +257,7 @@ def campaigns(live=None):
         include=["TPC List"], exclude=["Lapsed Low", "2026 Paid"],
         blocks=[
             section(h("Two shots at a free entry", 30) + p(HELLO) + p("Quick one: the <b>New Year’s Free Entry Drawing</b> closes <b>Thursday, Dec 31 at 11:59 PM ET</b>.", mb=0), pad="30px 32px 10px"),
-            section(deadlines([("Thu Dec 31, 11:59 PM ET", "New Year’s tickets close"), ("Fri Jan 1, 12:01 AM ET", "New Year’s drawing"), ("Sat Jan 16, 9:00 AM ET", "Kickoff drawing — New Year’s tickets count again")]), pad="8px 32px 16px"),
+            section(deadlines([("Thu Dec 31, 11:59 PM ET", "New Year’s tickets close"), ("Fri Jan 1, 12:01 AM ET", "New Year’s drawing"), ("Sat Jan 16, 9:00 AM ET", "Kickoff drawing: New Year’s tickets count again")]), pad="8px 32px 16px"),
             section(p("Every team you register and pay for by then is a ticket. The winner gets their $25 back or a free extra team.") + button("Register now"), pad="4px 32px 20px"),
             news_strip(*NO_MFL),
             section(p("Already registered but haven’t paid? Pay on LeagueSafe with the same name you registered under. Your team shows as paid on My Teams within minutes.", size=14, color=MUTED, mb=0), pad="18px 32px 8px"),
@@ -268,10 +270,10 @@ def campaigns(live=None):
         preheader="$25 a team. Wild Card to the Super Bowl. Sign up in 2 minutes.",
         include=["Lapsed Low"], exclude=["2026 Paid"],
         blocks=[
-            section(h("It’s been a while", 30) + p(HELLO) + p("The Playoff Challenge — the one-and-done NFL playoff fantasy contest — is running again, and it’s much easier to play.", mb=0), pad="30px 32px 8px"),
+            section(h("It’s been a while", 30) + p(HELLO) + p("The Playoff Challenge, the one-and-done NFL playoff fantasy contest, is running again, and it’s much easier to play.", mb=0), pad="30px 32px 8px"),
             news_strip(*NO_MFL),
             stats(STATS3),
-            section(button("Take a look") + p("Registration closes Sat Jan 16, 4:30 PM ET. Not interested? No hard feelings — the unsubscribe link is below.", size=14, color=MUTED, align="center", mt=12, mb=0), pad="18px 32px 22px"),
+            section(button("Take a look") + p("Registration closes Sat Jan 16, 4:30 PM ET. Not interested? No hard feelings, the unsubscribe link is below.", size=14, color=MUTED, align="center", mt=12, mb=0), pad="18px 32px 22px"),
             signoff(),
         ])
 
@@ -375,7 +377,7 @@ def recap():
         blocks.append(section(news_strip("Up next", f"{e(nxt['round'])} lineups lock", lock.strftime("%A, %b %-d at %-I:%M %p ET") + ". A missing lineup scores zero.") .replace('<tr><td class="px"', '<tr><td class="px"'), pad="0"))
         blocks.append(section(button("Set your lineup", SITE + "/myteams.html"), pad="18px 32px 10px"))
     if wk[done] == wk[-1]:   # Super Bowl scored: this is the season wrap-up
-        blocks.append(section(callout("Thanks for playing — one favor?",
+        blocks.append(section(callout("Thanks for playing. One favor?",
             "If you enjoyed this year’s Playoff Challenge, please leave a quick review on LeagueSafe. "
             "It takes 30 seconds and helps new players trust the league next season. "
             "Log in at leaguesafe.com, open <b>The 2026 Playoff Challenge</b>, and tap <b>Review commissioner</b>.")
