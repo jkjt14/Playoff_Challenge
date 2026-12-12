@@ -157,6 +157,12 @@ def champ_row():
 <p style="margin:0 0 6px;font-family:{HEAD};font-weight:700;font-size:26px;text-transform:uppercase;color:#fff">Freaks 1 &middot; Shawn F.</p>
 <p style="margin:0;font-family:{BODY};font-size:15px;line-height:1.45;color:#d8e2e6">Shawn is the only two-time champion (2015 and 2025). <b style="color:{GOLD}">Can anyone stop him from making it three?</b></p></td></tr></table>''', pad="8px 32px 24px")
 
+def ring_row(title="New this year: a championship ring"):
+    return section(f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e3e8ea;border-radius:12px"><tr>
+<td width="150" valign="middle" style="padding:14px 6px 14px 16px"><img src="{IMG}email-ring.jpg" width="130" alt="The Playoff Challenge champion's ring, black and gold" style="display:block;width:130px;height:auto;border:0"></td>
+<td valign="middle" style="padding:14px 18px 14px 6px"><p style="margin:0 0 6px;font-family:{HEAD};font-weight:700;font-size:22px;text-transform:uppercase;color:{INK}">{title}</p>
+<p style="margin:0;font-family:{BODY};font-size:15px;line-height:1.45;color:{MUTED}">The champion gets this ring on top of first-place money. Ring by TrophySmack, ordered through LeagueSafe.</p></td></tr></table>''', pad="6px 32px 18px")
+
 def signoff(extra=""):
     return section(p("Good luck,<br><b>Joel</b><br><span style='color:%s'>Commissioner, The Playoff Challenge</span>" % MUTED, mb=0) + (p(extra, size=14, color=MUTED, mt=14, mb=0) if extra else ""), pad="4px 32px 28px")
 
@@ -228,6 +234,7 @@ def campaigns(live=None):
                              f"At last year’s {LAST_YEAR} teams, first place pays about <b>{money(fp_last)}</b> plus a <b>custom championship ring</b>, and prizes only go up as more teams join",
                              "Private group leaderboards for your fantasy league or office crew",
                              "Live scoring, and a calendar that reminds you before every lock"]), pad="18px 32px 6px"),
+            ring_row(),
             section(callout("Get in early: 2 shots at a free entry", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing, and counts again in the Kickoff drawing on Jan 16. Bring in a friend who’s never played and earn a bonus ticket (up to 5).") , pad="8px 32px 18px"),
             section(button("Register now") + p("Takes about 2 minutes. Closes at Wild Card kickoff, <b>Sat Jan 16, 4:30 PM ET</b>.", size=14, color=MUTED, align="center", mt=10, mb=0), pad="6px 32px 22px"),
             champ_row(),
@@ -243,7 +250,8 @@ def campaigns(live=None):
             section(h("Remember this one?", 30) + p(HELLO) + p("You’ve played The Playoff Challenge before, so you know the hook: a new lineup every playoff round, and once you start a player you can’t use him again.", mb=0), pad="30px 32px 8px"),
             news_strip("It’s back, and easier", "The part everyone hated is gone", "No MyFantasyLeague account. One email and one sign-in for <b style='color:#fff'>all your teams</b>. Set every lineup on your phone in under a minute."),
             stats(STATS3),
-            section(h("How it works", 22) + steps(HOW) + p("<b>New this year:</b> the champion gets a custom championship ring, on top of first-place money.", mt=10, mb=0), pad="20px 32px 4px"),
+            section(h("How it works", 22) + steps(HOW), pad="20px 32px 4px"),
+            ring_row(),
             section(callout("Free entry chances", "Every team paid by <b>Dec 31</b> is a ticket in the New Year’s Free Entry Drawing, and counts again in the Kickoff drawing on Jan 16. Winner gets their $25 back or a free extra team."), pad="6px 32px 18px"),
             section(button("Get back in") + p("Got a group chat or fantasy league that would play? Start a private group leaderboard after you register and send them the invite link.", size=14, color=MUTED, align="center", mt=12, mb=0), pad="6px 32px 22px"),
             champ_row(),
@@ -290,6 +298,7 @@ def campaigns(live=None):
             (stats([(str(n_paid), "teams in"), (money(fp_now), "1st place now"), (money(weekly_prize(n_paid)), "weekly high")]) if fp_now else stats(STATS3)),
             section(deadlines([("Fri Jan 15, 11:59 PM ET", "Last tickets for the Kickoff Free Entry Drawing"), ("Sat Jan 16, 9:00 AM ET", "Kickoff drawing"), ("Sat Jan 16, 4:30 PM ET", "Registration closes · Wild Card lineups lock")]), pad="14px 32px 16px"),
             section(p("$25 a team, up to 3, and <b>no MyFantasyLeague account needed</b>. Register, pay on LeagueSafe, and set your Wild Card lineup on your phone.") + button("Get in before kickoff"), pad="4px 32px 22px"),
+            ring_row("Win the ring"),
             champ_row(),
             signoff(),
         ])
