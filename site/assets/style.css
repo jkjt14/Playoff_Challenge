@@ -366,3 +366,4 @@ nav.top .more{color:#cfd8dc}
   .hero-btns{margin-top:14px;gap:8px}
   .hero-btns .btn{padding:10px 12px;font-size:1rem;white-space:nowrap;flex:0 1 auto}
 }
+@media(max-width:600px){ .hero-btns{flex-wrap:wrap} .hero-btns .btn{padding:9px 10px;font-size:.95rem;letter-spacing:.3px} }
