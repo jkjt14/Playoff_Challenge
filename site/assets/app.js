@@ -156,7 +156,7 @@
     if (data && data.demo) {
       const b = document.createElement("div");
       b.className = "demo-banner";
-      b.textContent = "Preview — showing sample data until the MFL league goes live.";
+      b.textContent = "Preview: showing sample data until the MFL league goes live.";
       $("main").prepend(b);
     }
   }
@@ -276,7 +276,7 @@
   /* ---------------- Register ---------------- */
   function register() {
     const form = $("#reg"), teams = $("#teams"), countSel = $("#count");
-    for (let i = 1; i <= C.maxEntriesPerPerson; i++) countSel.insertAdjacentHTML("beforeend", `<option value="${i}">${i} ${i === 1 ? "entry" : "entries"} — ${money(i * C.entryFee)}</option>`);
+    for (let i = 1; i <= C.maxEntriesPerPerson; i++) countSel.insertAdjacentHTML("beforeend", `<option value="${i}">${i} ${i === 1 ? "entry" : "entries"}, ${money(i * C.entryFee)}</option>`);
     if (new Date() > new Date(C.registrationClose)) {
       form.innerHTML = `<div class="alert info">Registration is closed for ${C.season}. See you next year!</div>`;
       return;
@@ -341,7 +341,7 @@
         showPay(payload, j.regId);
       } catch (e) {
         if (e.message === "preview") { showPay(payload, "PREVIEW"); }
-        else { msg.innerHTML = `<div class="alert err">${esc(e.message)} — please try again or email ${esc(C.contactEmail)}.</div>`; btn.disabled = false; btn.textContent = "Save my entries"; }
+        else { msg.innerHTML = `<div class="alert err">${esc(e.message)}. Please try again or email ${esc(C.contactEmail)}.</div>`; btn.disabled = false; btn.textContent = "Save my entries"; }
       }
     });
     function showPay(p, regId) {
@@ -377,7 +377,7 @@
         if (!j.ok) throw new Error(j.error || "Something went wrong");
         $("#freeForm").innerHTML = `<div class="alert ok">You’re in! One free ticket for the ${esc(active.name)}. Good luck.</div>`;
       } catch (e) {
-        if (e.message === "preview") $("#freeForm").innerHTML = `<div class="alert ok">Preview mode — in the live site this saves your free ticket.</div>`;
+        if (e.message === "preview") $("#freeForm").innerHTML = `<div class="alert ok">Preview mode. On the live site this saves your free ticket.</div>`;
         else { msg.innerHTML = `<div class="alert err">${esc(e.message)}</div>`; btn.disabled = false; }
       }
     });
@@ -388,7 +388,7 @@
     const site = location.origin && location.origin.startsWith("http") ? location.origin : "https://theplayoffchallenge.com";
     const reg = ($("#regId") && $("#regId").textContent) || "";
     const link = site + "/register.html" + (/^TPC\d{4}-/.test(reg) ? "?ref=" + encodeURIComponent(reg) : "");
-    const msg = `I'm in The Playoff Challenge — one-and-done NFL playoff fantasy. New lineup every playoff week, each player once. $${C.entryFee}/entry and the prize pool is held by LeagueSafe. Join me: ${link}`;
+    const msg = `I'm in The Playoff Challenge, one-and-done NFL playoff fantasy. New lineup every playoff week, each player once. $${C.entryFee}/entry and the prize pool is held by LeagueSafe. Join me: ${link}`;
     if ($("#myLink")) $("#myLink").textContent = link;
     const sms = $("#shareSms"), copy = $("#shareCopy"), nat = $("#shareNative");
     if (!sms) return;
@@ -483,7 +483,7 @@
       const by = {}; t.used.forEach((p) => (by[p.pos] = by[p.pos] || []).push(p));
       let html = `<h3>Used (${t.used.length})</h3>` + (t.used.length
         ? POS_ORDER.filter((pos) => by[pos]).map((pos) => `<p class="small" style="margin:8px 0 4px"><b>${posLabel(pos)}</b></p><div class="chips">${by[pos].map((p) => `<span class="chip"><b>${esc(p.week)}</b>${esc(p.name)} <span class="muted">${esc(p.nfl)}</span></span>`).join("")}</div>`).join("")
-        : `<p class="muted">None yet — every player is still available.</p>`);
+        : `<p class="muted">None yet. Every player is still available.</p>`);
       box.innerHTML = html + (wk ? `<p class="muted small">Loading who’s still available…</p>` : "");
       if (!wk) return;
       const usedIds = new Set(t.used.map((u) => u.pid));
@@ -532,7 +532,7 @@
   const apiUrl = (path) => (DEMO ? { pool: "data/demo_pool.json", live: "data/demo_live.json" }[path.split("?")[0]] : C.apiBase + "/" + path);
 
   /* ---------------- My Teams ---------------- */
-  // Registered → Paid → Team live → Lineup set, so players can see where they stand without emailing.
+  // Registered: Paid: Team live: Lineup set, so players can see where they stand without emailing.
   function teamSteps(t, wk) {
     const step = (done, label, note) => `<li class="${done ? "done" : "todo"}"><span class="tick">${done ? "✓" : ""}</span><b>${label}</b>${note ? `<span class="small muted">${note}</span>` : ""}</li>`;
     return `<ol class="tsteps">
@@ -548,7 +548,7 @@
     const lw = liveWeek();
     if (!lw) return "";
     const ended = Date.now() - new Date(lw.lock).getTime() > 5 * 86400000;   // well after the final round's kickoff
-    return ended ? `<p class="muted">The contest is over — thanks for playing! Final results are on <a href="standings.html">Standings</a>.</p>`
+    return ended ? `<p class="muted">The contest is over. Thanks for playing! Final results are on <a href="standings.html">Standings</a>.</p>`
       : `<p><b>${esc(lw.round)}</b> games are underway and lineups are locked. Follow along on <a href="live.html">Live</a>.</p>`;
   }
 
@@ -750,7 +750,7 @@
       const cur = lineup[active], cp = cur.id && byId[cur.id];
       $("#current").innerHTML = cp
         ? `<b>${cur.slot === "Def" ? "DEF" : cur.slot}:</b> ${esc(cp.name)} <span class="muted small">${tag(cp)}</span> <button type="button" class="linkbtn" id="clearSlot">Remove</button>`
-        : `<b>${cur.slot === "Def" ? "DEF" : cur.slot}:</b> <span class="muted">empty — pick below</span>`;
+        : `<b>${cur.slot === "Def" ? "DEF" : cur.slot}:</b> <span class="muted">empty, pick below</span>`;
       const el = $("#slots").children[active]; if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "center" });
       const n = lineup.filter((s) => s.id).length;
       $("#count").textContent = `${n} of ${lineup.length} picked`;
@@ -871,12 +871,12 @@
       <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="url(#${id}s)"/>
       <path d="M24 22 H176 V290 L100 323 L24 290 Z" fill="none" stroke="${t.acc}" stroke-width="2.5"/>
       <rect x="4" y="4" width="192" height="12" rx="6" fill="#c9a23a"/><rect x="4" y="4" width="192" height="5" rx="2.5" fill="#f3d27a"/>
-      <text x="100" y="44" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="11" letter-spacing="2" font-weight="600" textLength="138" lengthAdjust="spacingAndGlyphs">THE PLAYOFF CHALLENGE</text>
+      <text x="100" y="44" text-anchor="middle" fill="${t.acc}" font-family="'Saira Condensed',Impact,sans-serif" font-size="11" letter-spacing="2" font-weight="600" textLength="138" lengthAdjust="spacingAndGlyphs">THE PLAYOFF CHALLENGE</text>
       ${trophy}
-      <text x="100" y="172" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700" letter-spacing="1">${esc(c.season)}</text>
-      <text x="100" y="193" text-anchor="middle" fill="${t.acc}" font-family="Oswald,Impact,sans-serif" font-size="${co ? 12 : 14}" letter-spacing="${co ? 3 : 5}" font-weight="600">${co ? "CO-CHAMPIONS" : "CHAMPION"}</text>
+      <text x="100" y="172" text-anchor="middle" fill="${t.ink}" font-family="'Saira Condensed',Impact,sans-serif" font-size="46" font-weight="700" letter-spacing="1">${esc(c.season)}</text>
+      <text x="100" y="193" text-anchor="middle" fill="${t.acc}" font-family="'Saira Condensed',Impact,sans-serif" font-size="${co ? 12 : 14}" letter-spacing="${co ? 3 : 5}" font-weight="600">${co ? "CO-CHAMPIONS" : "CHAMPION"}</text>
       <line x1="56" y1="203" x2="144" y2="203" stroke="${t.acc}" stroke-width="1.5" opacity=".7"/>
-      ${lines.map((l, k) => `<text x="100" y="${y0 + k * (fs + 4)}" text-anchor="middle" fill="${t.ink}" font-family="Oswald,Impact,sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" letter-spacing=".5"${l.length * fs * 0.62 > 138 ? ' textLength="138" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(l)}</text>`).join("")}
+      ${lines.map((l, k) => `<text x="100" y="${y0 + k * (fs + 4)}" text-anchor="middle" fill="${t.ink}" font-family="'Saira Condensed',Impact,sans-serif" font-size="${fs.toFixed(1)}" font-weight="700" letter-spacing=".5"${l.length * fs * 0.62 > 138 ? ' textLength="138" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(l)}</text>`).join("")}
       <g fill="${t.acc}" transform="translate(100 282)">${[-18, 0, 18].map((x) => `<path transform="translate(${x} 0) scale(.9)" d="M0 -7 l2.1 4.6 5 .6 -3.7 3.4 1 5 -4.4 -2.5 -4.4 2.5 1 -5 -3.7 -3.4 5 -.6z"/>`).join("")}</g>
     </svg>`;
   }
@@ -884,9 +884,9 @@
     return `<svg class="banner-svg" viewBox="0 0 200 340" role="img" aria-label="${season} champion banner, not yet won">
       <rect x="4" y="4" width="192" height="12" rx="6" fill="#c9a23a" opacity=".6"/>
       <path d="M14 12 H186 V296 L100 334 L14 296 Z" fill="rgba(255,255,255,.04)" stroke="#f6c343" stroke-width="2.5" stroke-dasharray="8 7"/>
-      <text x="100" y="150" text-anchor="middle" fill="#f6c343" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700">${season}</text>
-      <text x="100" y="178" text-anchor="middle" fill="#cdd8de" font-family="Oswald,Impact,sans-serif" font-size="14" letter-spacing="4">CHAMPION</text>
-      <text x="100" y="232" text-anchor="middle" fill="#ffffff" font-family="Oswald,Impact,sans-serif" font-size="28" font-weight="700" textLength="132" lengthAdjust="spacingAndGlyphs">YOUR TEAM?</text>
+      <text x="100" y="150" text-anchor="middle" fill="#f6c343" font-family="'Saira Condensed',Impact,sans-serif" font-size="46" font-weight="700">${season}</text>
+      <text x="100" y="178" text-anchor="middle" fill="#cdd8de" font-family="'Saira Condensed',Impact,sans-serif" font-size="14" letter-spacing="4">CHAMPION</text>
+      <text x="100" y="232" text-anchor="middle" fill="#ffffff" font-family="'Saira Condensed',Impact,sans-serif" font-size="28" font-weight="700" textLength="132" lengthAdjust="spacingAndGlyphs">YOUR TEAM?</text>
     </svg>`;
   }
   async function champions() {
@@ -991,7 +991,7 @@
     if (["myteams.html", "lineup.html", "live.html"].includes(page) && C.weeks.some((w) => /^test/i.test(w.round || ""))) {
       const b = document.createElement("div");
       b.className = "alert info test-banner";
-      b.innerHTML = `<b>Practice round.</b> Your team is in a test league using regular-season games. Feel free to try setting a lineup — it doesn't count. The test league is deleted when MyFantasyLeague opens playoff leagues after Week 16, and your paid team moves to the real contest automatically.`;
+      b.innerHTML = `<b>Practice round.</b> Your team is in a test league using regular-season games. Feel free to try setting a lineup. It doesn't count. The test league is deleted when MyFantasyLeague opens playoff leagues after Week 16, and your paid team moves to the real contest automatically.`;
       $("main").prepend(b);
     }
     ({ "index.html": home, "register.html": register, "standings.html": standings, "used.html": used, "myteams.html": myteams, "free.html": free, "lineup.html": lineup, "live.html": live, "rules.html": rules, "champions.html": champions }[page] || (() => {}))();
