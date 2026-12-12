@@ -191,11 +191,11 @@ You’re getting this because you’ve played The Playoff Challenge. <a href="*|
 # ------------------------------------------------------------------ the five registration emails
 LAST_YEAR = 39
 HELLO = "Hi *|FNAME|*,"
-NO_MFL = ("New for 2026", "No MyFantasyLeague account needed",
+NO_MFL = ("New for 2026", "No MyFantasyLeague (MFL) account needed",
           "One email, one sign-in, <b style='color:#fff'>every team</b>. Set every lineup right on theplayoffchallenge.com from your phone, in under a minute. No MFL passwords, no juggling logins.")
 STATS3 = [(money(FEE), "per team"), ("Up to 3", "teams each"), ("Top 10%", "get paid")]
 HOW = [("Register in 2 minutes", "Name your team(s) at theplayoffchallenge.com."),
-       ("Pay on LeagueSafe", "$25 a team. LeagueSafe holds the pool; 100% goes to prizes."),
+       ("Pay on LeagueSafe", "$25 a team. You’re confirmed within minutes, and your team is set up automatically. No waiting on an invite."),
        ("Set lineups on your phone", "A new lineup every round, Wild Card to Super Bowl. Start a player once and he’s gone.")]
 
 def stats_live():
@@ -221,7 +221,8 @@ def campaigns(live=None):
             news_strip(*NO_MFL),
             stats(STATS3),
             section(h("Same game you know", 22) + p("A new lineup every playoff round. Once you start a player, he’s gone for the rest of the playoffs. <b>Use him once. Choose wisely.</b>") +
-                    bullets([f"Highest score each round wins at least {money(weekly_prize(1))}",
+                    bullets(["<b>No more waiting:</b> pay on LeagueSafe and you’re confirmed within minutes. Your team is set up automatically, no invite to wait on",
+                             f"Highest score each round wins at least {money(weekly_prize(1))}",
                              f"At last year’s {LAST_YEAR} teams, first place pays about <b>{money(fp_last)}</b> — and prizes only go up as more teams join",
                              "Private group leaderboards for your fantasy league or office crew",
                              "Live scoring, and a calendar that reminds you before every lock"]), pad="18px 32px 6px"),
