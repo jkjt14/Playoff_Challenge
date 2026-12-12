@@ -367,3 +367,16 @@ nav.top .more{color:#cfd8dc}
   .hero-btns .btn{padding:10px 12px;font-size:1rem;white-space:nowrap;flex:0 1 auto}
 }
 @media(max-width:600px){ .hero-btns{flex-wrap:wrap} .hero-btns .btn{padding:9px 10px;font-size:.95rem;letter-spacing:.3px} }
+/* home header: the field starts just above the buttons, so no text straddles the horizon */
+.hero-big{background:
+    radial-gradient(ellipse 40% 60% at 15% -10%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(ellipse 40% 60% at 85% -10%,rgba(255,255,255,.35),transparent 60%),
+    linear-gradient(0deg,#24603a 0,#1d4a2c 86px,#18303f 87px,#0b1720 100%)}
+.hero-big::before{inset:auto 0 0 0;height:86px}
+@media(min-width:601px){
+  .hero-big{background:
+    radial-gradient(ellipse 40% 60% at 15% -10%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(ellipse 40% 60% at 85% -10%,rgba(255,255,255,.35),transparent 60%),
+    linear-gradient(0deg,#24603a 0,#1d4a2c 104px,#18303f 105px,#0b1720 100%)}
+  .hero-big::before{height:104px}
+}
