@@ -417,11 +417,12 @@ function mcTeamFields_(email, key, list, dc, auth) {
     const out = {};
     [map.team1, map.team2, map.team3].forEach((tag, i) => { if (tag) out[tag] = names[i] || ''; });
     if (map.count) out[map.count] = names.length;
+    if (map.invite) out[map.invite] = 'https://theplayoffchallenge.com/register.html?ref=' + encodeURIComponent(regIds[0]);   // personal referral link
     return out;
   } catch (e) { console.warn('mcTeamFields_', e); return {}; }
 }
 function mcMergeMap_(list, dc, auth) {
-  const cache = CacheService.getScriptCache(), hit = cache.get('mcmerge_' + list);
+  const cache = CacheService.getScriptCache(), hit = cache.get('mcmerge2_' + list);
   if (hit) return JSON.parse(hit);
   const url = 'https://' + dc + '.api.mailchimp.com/3.0/lists/' + list + '/merge-fields';
   const get = () => (JSON.parse(UrlFetchApp.fetch(url + '?count=100&fields=merge_fields.tag,merge_fields.name', { headers: auth, muteHttpExceptions: true }).getContentText()).merge_fields || []);
@@ -437,8 +438,9 @@ function mcMergeMap_(list, dc, auth) {
     team2: find(/^second team name/i),
     team3: find(/^third team name/i) || make('Third Team Name', 'text'),
     count: find(new RegExp('^' + CFG.season + ' teams$', 'i')) || make(CFG.season + ' Teams', 'number'),
+    invite: find(/^invite link$/i) || make('Invite Link', 'text'),
   };
-  cache.put('mcmerge_' + list, JSON.stringify(map), 21600);
+  cache.put('mcmerge2_' + list, JSON.stringify(map), 21600);
   return map;
 }
 

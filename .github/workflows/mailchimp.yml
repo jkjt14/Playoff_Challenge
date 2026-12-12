@@ -9,7 +9,7 @@ on:
         description: "Which email"
         type: choice
         default: all-launch
-        options: [all-launch, launch-2025, launch-lapsed, newyear, lapsed-low, last-call, recap]
+        options: [all-launch, launch-2025, launch-lapsed, newyear, lapsed-low, last-call, kickoff, recap]
       test_email:
         description: "Also send a test copy to (optional)"
         required: false

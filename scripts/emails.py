@@ -113,7 +113,7 @@ def h(text, size=26, color=INK, align="left", mb=10):
 
 def button(label, url=REG):
     return f'''<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 4px"><tr><td align="center" bgcolor="{GOLD}" style="border-radius:8px;box-shadow:0 3px 0 #c99a1c">
-<a href="{url}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:{HEAD};font-weight:700;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:{NAVY};text-decoration:none;border-radius:8px">{label} &rarr;</a></td></tr></table>'''
+<a href="{url}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:{HEAD};font-weight:700;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:{NAVY};text-decoration:none;border-radius:8px">{label}</a></td></tr></table>'''
 
 def section(inner, bg="#ffffff", pad="28px 32px"):
     return f'<tr><td class="px" style="background:{bg};padding:{pad}">{inner}</td></tr>'
@@ -289,6 +289,29 @@ def campaigns(live=None):
             champ_row(),
             signoff(),
         ])
+    wc = WEEKS[0]
+    wc_lock = datetime.fromisoformat(wc["lock"]).astimezone(timezone(timedelta(hours=-5)))
+    C["kickoff"] = dict(
+        title="TPC 2026 · 6 Kickoff · paid players", date="Wed Jan 13, 12:00 PM ET",
+        subject="You’re in. Wild Card lineups lock Saturday",
+        preheader="Plus: every friend you bring in by Friday night is another free-entry ticket for you.",
+        include=["2026 Paid"], exclude=[],
+        blocks=[
+            section(h("You’re in. Let’s go.", 30) + p(HELLO) + p(f"The playoff field is set. <b>Wild Card lineups lock {wc_lock.strftime('%A, %b %-d at %-I:%M %p ET')}</b>, at the first kickoff of the round.", mb=0), pad="30px 32px 8px"),
+            section(button("Set my lineup", SITE + "/myteams.html"), pad="10px 32px 18px"),
+            section(h("Quick refresher", 22) + bullets([
+                "9 starters each round: QB, 2 RB, 3 WR, TE, flex and a defense",
+                "Use each player once. Once he starts for you, he’s gone for the rest of the playoffs",
+                "Partial lineups are fine if you run out of players at a position",
+                "Change your lineup as often as you like until the lock"]), pad="14px 32px 6px"),
+            section(callout("Bring a friend, earn a ticket",
+                "Everyone who’s never played before and signs up with your link and pays by <b>Friday, Jan 15 at 11:59 PM ET</b> is another ticket for you in the Kickoff Free Entry Drawing (up to 5). The drawing is Saturday at 9 AM."
+                f'<br><br><a href="{{{{INVITE}}}}" style="color:{GREEN};font-weight:700">Your invite link: {{{{INVITE}}}}</a>'
+                "<br><span style='color:#5b6870;font-size:14px'>Forward this email or text the link. Registration closes at Saturday’s lock.</span>"), pad="10px 32px 14px"),
+            section(p("<b>Playing with your league or office?</b> Start a private group on My Teams and send them the invite link. You’ll get your own leaderboard inside the contest.", size=15) +
+                    p(f'<a href="{SITE}/myteams.html" style="color:{GREEN};font-weight:700">Start a group</a> &middot; <a href="{SITE}/rules.html" style="color:{GREEN};font-weight:700">Full rules</a>', size=15, mb=0), pad="10px 32px 18px"),
+            signoff("Lineup reminders come from play@theplayoffchallenge.com 3 hours before each lock if a team has no lineup."),
+        ])
     return C
 
 
@@ -429,6 +452,11 @@ class MC:
             self.call("PATCH", f"/campaigns/{cid}", body); verb = "updated"
         else:
             cid = self.call("POST", "/campaigns", body)["id"]; verb = "created"
+        if "{{INVITE}}" in html_body:
+            fields = self.call("GET", f"/lists/{self.list}/merge-fields?count=100&fields=merge_fields.tag,merge_fields.name").get("merge_fields", [])
+            tag = next((f["tag"] for f in fields if f["name"].strip().lower() == "invite link"), None)
+            if not tag: raise SystemExit("The 'Invite Link' field isn't in the audience yet: deploy the new Code.gs and run mcSyncAll first.")
+            html_body = html_body.replace("{{INVITE}}", f"*|{tag}|*")
         self.call("PUT", f"/campaigns/{cid}/content", {"html": html_body})
         info = self.call("GET", f"/campaigns/{cid}?fields=recipients.recipient_count,web_id")
         print(f"{key}: draft {verb} — '{c['title']}' → {info.get('recipients', {}).get('recipient_count', '?')} recipients (suggested send: {c['date']})")
@@ -455,7 +483,7 @@ def main():
         try: items.append(("recap", recap()))
         except Exception as ex: print("recap preview skipped:", ex)
         for k, c in items:
-            page = build(k, c).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+            page = build(k, c).replace("{{INVITE}}", SITE + "/register.html?ref=TPC2026-EXAMPLE").replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
             open(os.path.join(out, k + ".html"), "w", encoding="utf-8").write(page)
             print("wrote site/email/%s.html" % k)
     if a.push:
@@ -468,7 +496,7 @@ def main():
             if r.get("demo"): raise SystemExit("standings are still sample data — the recap is built once real games are scored")
             mc.upsert("recap", r, build("recap", r), tags, a.test)
         else:
-            keys = list(allc) if a.push == "all-launch" else [a.push]
+            keys = [k for k in allc if k != "kickoff"] if a.push == "all-launch" else [a.push]
             for k in keys:
                 if k not in allc: raise SystemExit("unknown campaign " + k)
                 mc.upsert(k, allc[k], build(k, allc[k]), tags, a.test)
