@@ -345,3 +345,17 @@ details{border-left:0;border-right:0;border-radius:0;background:transparent}
 .alert.info{background:transparent;border:0;border-left:4px solid var(--gold);border-radius:0;padding:6px 12px}
 .news-tag .dot{animation:none}
 .promo-tag{animation:none}
+/* menu: dark bar matching the header, big bold links, one row on phones */
+nav.top{background:#0c1a22;border-bottom:3px solid var(--gold);backdrop-filter:none}
+nav.top .wrap{gap:4px;padding:0 8px;justify-content:center}
+nav.top a,nav.top .more{color:#fff;font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.5px;text-transform:uppercase;
+  padding:12px 10px 9px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;margin-bottom:-3px}
+nav.top a.active{color:var(--gold);border-bottom-color:var(--gold);background:transparent}
+nav.top a:hover{color:var(--gold);background:transparent;border-bottom-color:transparent}
+nav.top .more{color:#cfd8dc}
+@media(max-width:600px){
+  nav.top .wrap{flex-wrap:wrap;gap:0;padding:0 4px;justify-content:space-around}
+  nav.top a,nav.top .more{font-size:1.05rem;padding:11px 7px 8px}
+  nav.top a[href="index.html"]:not(.sec){display:none}          /* the big title already goes home */
+  nav.top.open a[href="index.html"]{display:inline-block}
+}
