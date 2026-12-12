@@ -359,3 +359,4 @@ nav.top .more{color:#cfd8dc}
   nav.top a[href="index.html"]:not(.sec){display:none}          /* the big title already goes home */
   nav.top.open a[href="index.html"]{display:inline-block}
 }
+.news-tag{font-family:var(--display);font-weight:700;letter-spacing:1px;font-size:.95rem;padding:3px 10px}
